@@ -2296,6 +2296,7 @@ function mzBindUI() {
       case 'g-tip-ok': mzDismissTip(); break;
       case 'np-album': if (v) mzGo('album', v); break;
       case 'np-artist': if (v) mzGo('artist', v); break;
+      case 'np-lyrics': if (mzCur()) mzGo('lyrics'); break;
       case 'theme': mzCloseMenu(); mzSetTheme(v); break;
       case 'xfer': mzCloseMenu(); mzTransfer(v); break;
       case 'menu-item': { mzCloseMenu(); var mi = (mz.menuItems || [])[parseInt(v, 10)]; if (mi && mi.run) mi.run(); break; }

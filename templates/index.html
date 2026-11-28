@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#0a0a0f">
   <link rel="manifest" href="/static/manifest.json">
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
-  <link rel="stylesheet" href="/static/css/app.css?v=404">
-  <link rel="stylesheet" href="/static/css/onboarding.css?v=404">
-  <link rel="stylesheet" href="/static/css/gallery.css?v=404">
+  <link rel="stylesheet" href="/static/css/app.css?v=405">
+  <link rel="stylesheet" href="/static/css/onboarding.css?v=405">
+  <link rel="stylesheet" href="/static/css/gallery.css?v=405">
   <link rel="stylesheet" href="/static/vendor/xterm/xterm.min.css">
   <title>Project Recl/\mr</title>
 </head>
@@ -178,7 +178,7 @@
         <button class="sp-np-btn" id="sp-np-more" aria-label="More"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
       </div>
       <div class="sp-np-artwrap"><div class="sp-np-art" id="sp-np-art"></div></div>
-      <div class="sp-npl" id="sp-npl"><span></span></div>
+      <div class="sp-npl" id="sp-npl" data-act="np-lyrics" role="button" aria-label="Open the lyrics"><span></span></div>
       <div class="sp-np-meta">
         <div class="sp-np-text"><b id="sp-np-title"></b><span id="sp-np-artist"></span></div>
         <button class="sp-np-heart" id="sp-np-heart" onclick="mzSp.addMenu(event)" aria-label="Add to playlist"></button>
@@ -1313,37 +1313,37 @@
   </div>
 </div>
 
-<script src="/static/js/thinking-orbs.js?v=404"></script>
-<script src="/static/js/modules/auth.js?v=404"></script>
-<script src="/static/js/modules/onboarding.js?v=404"></script>
-<script src="/static/js/modules/core.js?v=404"></script>
-<script src="/static/js/modules/nav.js?v=404"></script>
-<script src="/static/js/modules/media-session.js?v=404"></script>
-<script src="/static/js/modules/home.js?v=404"></script>
- <script src="/static/js/modules/liquid.js?v=404"></script>
- <script src="/static/js/modules/musicgen.js?v=404"></script>
- <script src="/static/js/modules/models.js?v=404"></script>
-<script src="/static/js/modules/projects.js?v=404"></script>
-<script src="/static/js/modules/audiobooks.js?v=404"></script>
-<script src="/static/js/modules/ui-kit.js?v=404"></script>
-<script src="/static/js/modules/gallery.js?v=404"></script>
-<script src="/static/js/modules/lego.js?v=404"></script>
-<script src="/static/js/modules/logs.js?v=404"></script>
-<script src="/static/js/modules/terminal.js?v=404"></script>
-<script src="/static/js/modules/osint.js?v=404"></script>
-<script src="/static/js/modules/universe.js?v=404"></script>
-<script src="/static/js/modules/system.js?v=404"></script>
-<script src="/static/js/modules/ollama.js?v=404"></script>
-<script src="/static/js/modules/comfy.js?v=404"></script>
-<script src="/static/js/modules/lego3d.js?v=404"></script>
-<script src="/static/js/modules/voice.js?v=404"></script>
-<script src="/static/js/modules/journal.js?v=404"></script>
-<script src="/static/js/modules/legos3d.js?v=404"></script>
-<script src="/static/js/modules/settings.js?v=404"></script>
-<script src="/static/js/modules/telemetry.js?v=404"></script>
-<script src="/static/js/modules/desktop.js?v=404"></script>
-<script src="/static/js/modules/music.js?v=404"></script>
-<script src="/static/js/modules/music-spotify.js?v=404"></script>
+<script src="/static/js/thinking-orbs.js?v=405"></script>
+<script src="/static/js/modules/auth.js?v=405"></script>
+<script src="/static/js/modules/onboarding.js?v=405"></script>
+<script src="/static/js/modules/core.js?v=405"></script>
+<script src="/static/js/modules/nav.js?v=405"></script>
+<script src="/static/js/modules/media-session.js?v=405"></script>
+<script src="/static/js/modules/home.js?v=405"></script>
+ <script src="/static/js/modules/liquid.js?v=405"></script>
+ <script src="/static/js/modules/musicgen.js?v=405"></script>
+ <script src="/static/js/modules/models.js?v=405"></script>
+<script src="/static/js/modules/projects.js?v=405"></script>
+<script src="/static/js/modules/audiobooks.js?v=405"></script>
+<script src="/static/js/modules/ui-kit.js?v=405"></script>
+<script src="/static/js/modules/gallery.js?v=405"></script>
+<script src="/static/js/modules/lego.js?v=405"></script>
+<script src="/static/js/modules/logs.js?v=405"></script>
+<script src="/static/js/modules/terminal.js?v=405"></script>
+<script src="/static/js/modules/osint.js?v=405"></script>
+<script src="/static/js/modules/universe.js?v=405"></script>
+<script src="/static/js/modules/system.js?v=405"></script>
+<script src="/static/js/modules/ollama.js?v=405"></script>
+<script src="/static/js/modules/comfy.js?v=405"></script>
+<script src="/static/js/modules/lego3d.js?v=405"></script>
+<script src="/static/js/modules/voice.js?v=405"></script>
+<script src="/static/js/modules/journal.js?v=405"></script>
+<script src="/static/js/modules/legos3d.js?v=405"></script>
+<script src="/static/js/modules/settings.js?v=405"></script>
+<script src="/static/js/modules/telemetry.js?v=405"></script>
+<script src="/static/js/modules/desktop.js?v=405"></script>
+<script src="/static/js/modules/music.js?v=405"></script>
+<script src="/static/js/modules/music-spotify.js?v=405"></script>
 
 <!-- ═══ ONBOARDING OVERLAY ═══ -->
 <div id="onboarding-overlay" class="onboarding-overlay" style="display:none">
