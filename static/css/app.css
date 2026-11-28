@@ -7270,3 +7270,4 @@ input[type=range].mz-loading { animation: mzLoadPulse 1s ease-in-out infinite; }
 .wm[data-mzt="spotify"] .sp-sd svg, .wm[data-mzt="spotify"] .sp-sdx svg { position: static; transform: none; left: auto; top: auto; width: auto; height: auto; }
 .wm[data-mzt="spotify"] .sp-sdth.ico svg { width: 22px; height: 22px; color: #b3b3b3; }
 .sp-npl { cursor: pointer; }
+.sp-lv-body { overscroll-behavior: contain; }

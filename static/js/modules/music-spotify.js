@@ -2112,7 +2112,7 @@ var mzSp = (function () {
     document.addEventListener('touchstart', function (e) {
       P = null; if (busy || mz.theme !== 'spotify' || !mzIsMobile() || e.touches.length !== 1 || edit) return;
       var c = mzEl('wm-content'); if (!c || !c.contains(e.target) || c.scrollTop > 0 || npIsOpen) return;
-      if (e.target.closest('input, .sp-grip, .sp-cards, .sp-chips')) return;
+      if (mz.view.type === 'lyrics' || e.target.closest('input, .sp-grip, .sp-cards, .sp-chips, .sp-lv-body')) return;       // the lyrics scroll inside their own box: a pull there is a scroll
       P = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false };
     }, { capture: true, passive: true });
     document.addEventListener('touchmove', function (e) {

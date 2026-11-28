@@ -8,9 +8,17 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.19.2"
+VERSION = "0.19.3"
 
 CHANGELOG = [
+    {
+        "version": "0.19.3",
+        "date": "2026-11-29",
+        "changes": [
+            "Scrolling the lyrics no longer triggers pull to refresh",
+            "The lyrics page ignores the pull-down refresh gesture and keeps the pull inside the lyrics",
+        ]
+    },
     {
         "version": "0.19.2",
         "date": "2026-11-29",
