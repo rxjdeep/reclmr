@@ -1338,21 +1338,26 @@ function mzDevicesMenu(e) {
 }
 
 // ─── laptop volume (scripts/volume_agent.py runs on the laptop; the buttons only appear while it is online) ───
+function mzVolRow(name, label, lv, note) {
+  var row = document.createElement('div'); row.className = 'mz-vol'; row.dataset.name = name;
+  row.innerHTML = '<span class="mz-vol-l"><b>' + escapeHtml(label) + ' volume</b><small class="mz-vol-n">' + (note == null ? '' : note) + '</small></span>' +
+    '<div class="mz-vol-w" style="--f:' + (lv / 100) + '"><div class="mz-vol-ticks"><i></i></div><input type="range" class="mz-vol-s" min="0" max="100" step="2" value="' + lv + '" aria-label="Volume" style="--p:' + lv + '%"></div>';
+  return row;
+}
 function mzVolOffer(first) {
-  fetch('/api/volume/agents').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+  fetch('/api/volume/agents').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
     var box = document.querySelector('#sp-msheet .sp-addscroll') || (mzEl('wm-menu') && mzEl('wm-menu').style.display !== 'none' ? mzEl('wm-menu') : null);
-    if (!d || !box) { if (first) setTimeout(function () { mzVolOffer(false); }, 400); return; }       // the menu may not be in the page yet
-    var on = (d.agents || []).filter(function (a) { return a.online; });
-    var old = box.querySelector('.mz-vol'); if (old) old.remove();
-    if (!on.length) return;
-    on.forEach(function (a) {
-      var row = document.createElement('div'); row.className = 'mz-vol'; row.dataset.name = a.name;
+    if (!box) { if (first) setTimeout(function () { mzVolOffer(false); }, 400); return; }       // the menu may not be in the page yet
+    Array.prototype.forEach.call(box.querySelectorAll('.mz-vol'), function (o) { o.remove(); });
+    if (mz.coarse && !mz.remote) {                              // a phone has no volume bar of its own in the player: this one sets the app's volume on this device
+      var pv = mz.prefs.muted ? 0 : Math.round(mz.prefs.vol * 50) * 2;
+      box.appendChild(mzVolRow('__local', 'This phone', pv, pv + '%'));
+    }
+    ((d && d.agents) || []).filter(function (a) { return a.online; }).forEach(function (a) {
       var lv = a.level == null ? 0 : Math.round(a.level / 2) * 2;
-      row.innerHTML = '<span class="mz-vol-l"><b>' + escapeHtml(a.name) + ' volume</b><small class="mz-vol-n">' + (a.level == null ? '' : lv + '%') + (a.muted ? ' \u00b7 muted' : '') + '</small></span>' +
-        '<div class="mz-vol-w" style="--f:' + (lv / 100) + '"><div class="mz-vol-ticks"><i></i></div><input type="range" class="mz-vol-s" min="0" max="100" step="2" value="' + lv + '" aria-label="Volume" style="--p:' + lv + '%"></div>';
-      box.appendChild(row);
+      box.appendChild(mzVolRow(a.name, a.name, lv, (a.level == null ? '' : lv + '%') + (a.muted ? ' \u00b7 muted' : '')));
     });
-  }).catch(function () {});
+  });
 }
 var mzVolBusy = false, mzVolNext = null;
 function mzVolSend(row, v) {                                     // latest position wins: while one request is out, only the newest value waits
@@ -1373,6 +1378,7 @@ document.addEventListener('input', function (e) {
   s.style.setProperty('--p', v + '%'); s.parentNode.style.setProperty('--f', v / 100);
   if (s.dataset.last !== String(v)) { s.dataset.last = String(v); mzHaptic('tick'); }               // a buzz on every notch
   row.querySelector('.mz-vol-n').textContent = v + '%';
+  if (row.dataset.name === '__local') { mz.prefs.vol = v / 100; mz.prefs.muted = false; mzSavePrefs(); mzApplyVolume(); return; }
   mzVolSend(row, v);
 }, true);
 

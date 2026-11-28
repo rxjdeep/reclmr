@@ -8,9 +8,17 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.19.0"
+VERSION = "0.19.1"
 
 CHANGELOG = [
+    {
+        "version": "0.19.1",
+        "date": "2026-11-29",
+        "changes": [
+            "Volume slider for this phone in Connect to a device",
+            "On a phone the Connect to a device sheet now has a This phone volume slider in the same style as the laptop one",
+        ]
+    },
     {
         "version": "0.19.0",
         "date": "2026-11-26",
