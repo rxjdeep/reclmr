@@ -8,9 +8,18 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.22.2"
+VERSION = "0.22.3"
 
 CHANGELOG = [
+    {
+        "version": "0.22.3",
+        "date": "2026-12-03",
+        "changes": [
+            "Arrows on About the artist show there are more artists",
+            "An arrow on the picture when there is another artist",
+            "tap it or swipe",
+        ]
+    },
     {
         "version": "0.22.2",
         "date": "2026-12-03",
