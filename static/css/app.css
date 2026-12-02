@@ -7348,7 +7348,7 @@ p.wr-note { display: block; }
 .sp-about1 { overflow: hidden; }
 /* part of the next artist shows inside the card; the last one shows part of the one before */
 .sp-abouts.many { gap: 4px; }
-.sp-abouts.many > .sp-abslide { flex-basis: 84%; scroll-snap-align: center; }
+.sp-abouts.many > .sp-abslide { flex-basis: 93%; scroll-snap-align: center; }
 .sp-abouts.many > .sp-abslide:first-child { scroll-snap-align: start; }
 .sp-abouts.many > .sp-abslide:last-child { scroll-snap-align: end; }
 .sp-abouts.many .sp-abody { transition: opacity .2s; }

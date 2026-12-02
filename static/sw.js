@@ -1,5 +1,5 @@
 // reclmr Service Worker
-const CACHE_NAME = 'reclmr-v414';
+const CACHE_NAME = 'reclmr-v415';
 
 self.addEventListener('install', e => {
   self.skipWaiting(); // activate immediately
