@@ -41,6 +41,9 @@ def register_blueprints(app, sock):
     from .loops import bp as loops_bp
     app.register_blueprint(loops_bp)
 
+    from .wrapped import bp as wrapped_bp
+    app.register_blueprint(wrapped_bp)
+
     from .health import bp as health_bp
     app.register_blueprint(health_bp)
 

@@ -8,9 +8,20 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.19.3"
+VERSION = "0.20.0"
 
 CHANGELOG = [
+    {
+        "version": "0.20.0",
+        "date": "2026-12-03",
+        "changes": [
+            "Your Wrapped: your listening as a full-screen story",
+            "Minutes, top songs artists albums and genres, peak hour, on-repeat, streaks and month chart, from Navidrome play history",
+            "Pick a month, the year or all time",
+            "Play or save your top songs as a playlist, and save the summary as a picture",
+            "Open it from the Home banner or the settings menu",
+        ]
+    },
     {
         "version": "0.19.3",
         "date": "2026-11-29",

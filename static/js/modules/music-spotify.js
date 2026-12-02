@@ -337,6 +337,7 @@ var mzSp = (function () {
       return '<div class="sp-quick" data-act="sp-open" data-k="' + x.k + '" data-v="' + esc(x.v) + '">' + x.cover + '<b>' + esc(x.title) + '</b>' +
         '<button class="sp-cardplay" data-act="sp-playctx" data-k="' + x.k + '" data-v="' + esc(x.v) + '" aria-label="Play">' + I.play + '</button></div>';
     }).join('') + '</div>';
+    q += '<button type="button" class="sp-wrapped" onclick="mzWrappedOpen()"><b>Your Wrapped</b><small>Your top songs, artists and listening habits</small><span>See it ›</span></button>';
     var shelves = '';
     var mx = mixes();
     shelves += shelf('Made for ' + ME, mx.map(mixCard));

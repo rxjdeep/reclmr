@@ -2164,7 +2164,7 @@ function mzThemeMenu(e) {
     var th = [{ label: 'Glossy Black', on: mz.theme === 'glossy', run: function () { mzSetTheme('glossy'); } }, { label: 'Spotify Classic', on: mz.theme === 'spotify' && mz.skin !== 'modern', run: function () { mzSetTheme('spotify'); } }, { label: 'Spotify Modern', on: mz.theme === 'spotify' && mz.skin === 'modern', run: function () { mzSetTheme('modern'); } }];
     if (typeof navigator.vibrate === 'function' && (mz.coarse || /Android/i.test(navigator.userAgent))) { th.push({ sep: true }); th.push({ label: 'Vibration feedback', on: mz.prefs.haptics !== false, run: function () { mzToggleHaptics(); } }); }
     th.push({ sep: true }); th.push({ label: 'Back to recl/\\mr', run: function () { goHome(); } });
-    th.unshift({ label: 'Streaming quality', sub: mzQualityLabel(), run: function () { setTimeout(mzQualityMenu, 330); } }, { label: 'Library health', sub: 'Check and fix tags', run: function () { setTimeout(mzHealthOpen, 330); } }, { sep: true });
+    th.unshift({ label: 'Streaming quality', sub: mzQualityLabel(), run: function () { setTimeout(mzQualityMenu, 330); } }, { label: 'Your Wrapped', sub: 'Your listening, as a story', run: function () { setTimeout(mzWrappedOpen, 330); } }, { label: 'Library health', sub: 'Check and fix tags', run: function () { setTimeout(mzHealthOpen, 330); } }, { sep: true });
     mzSp.menuSheet({ title: 'Settings', items: th });
     return;
   }
@@ -2172,7 +2172,7 @@ function mzThemeMenu(e) {
   function it(v, label, on) { return '<button data-act="theme" data-v="' + v + '">' + (on ? '✓ ' : '\u2003') + label + '</button>'; }
   m.innerHTML = '<div class="wm-menu-h">Theme</div>' + it('glossy', 'Glossy Black', mz.theme === 'glossy') + it('spotify', 'Spotify Classic', mz.theme === 'spotify' && mz.skin !== 'modern') + it('modern', 'Spotify Modern', mz.theme === 'spotify' && mz.skin === 'modern') +
     (typeof navigator.vibrate === 'function' && (mz.coarse || /Android/i.test(navigator.userAgent)) ? '<hr><button data-act="haptics">' + (mz.prefs.haptics === false ? '\u2003' : '✓ ') + 'Vibration feedback</button>' : '') +
-    '<hr><button data-act="quality">Streaming quality…</button><button data-act="health">Library health…</button>' +
+    '<hr><button data-act="quality">Streaming quality…</button><button data-act="wrapped">Your Wrapped…</button><button data-act="health">Library health…</button>' +
     '<hr><button data-act="exit">Back to recl/\\mr</button>';
   m.style.display = '';
   var r = e.currentTarget.getBoundingClientRect(), mr = m.getBoundingClientRect();
@@ -2302,6 +2302,7 @@ function mzBindUI() {
       case 'menu-item': { mzCloseMenu(); var mi = (mz.menuItems || [])[parseInt(v, 10)]; if (mi && mi.run) mi.run(); break; }
       case 'haptics': mzCloseMenu(); mzToggleHaptics(); break;
       case 'quality': mzCloseMenu(); mzQualityMenu(); break;
+      case 'wrapped': mzCloseMenu(); mzWrappedOpen(); break;
       case 'health': mzCloseMenu(); mzHealthOpen(); break;
       case 'exit': mzCloseMenu(); goHome(); break;
       default: if (typeof mzSp !== 'undefined' && mzSp && mzSp.click) mzSp.click(a, el, e);
