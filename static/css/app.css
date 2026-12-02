@@ -7324,3 +7324,6 @@ p.wr-note { display: block; }
 .sp-wrapped { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; margin: 16px 0 4px; padding: 18px 20px; border: 0; border-radius: 12px; color: #fff; text-align: left; font: inherit; cursor: pointer; background: linear-gradient(115deg, #7b2ff7, #f107a3 55%, #ff8a00); }
 .sp-wrapped b { font-size: 24px; font-weight: 900; }
 .sp-wrapped span { margin-top: 6px; font-weight: 700; }
+.wr-foot { display: flex; align-items: center; gap: 8px; padding: 0 8px calc(8px + env(safe-area-inset-bottom)) 20px; }
+.wr-now { flex: 1; min-width: 0; font-size: 13px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wr-foot button { flex: none; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 18px; cursor: pointer; }
