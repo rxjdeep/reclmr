@@ -107,3 +107,5 @@ library_good.json
 library_good.tmp
 music_loops.json
 music_loops.tmp
+*.tmp
+music_index.json
