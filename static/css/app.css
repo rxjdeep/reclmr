@@ -7328,7 +7328,7 @@ p.wr-note { display: block; }
 .wr-now { flex: 1; min-width: 0; font-size: 13px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wr-foot button { flex: none; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 18px; cursor: pointer; }
 
-/* Now Playing: lyrics card and the row of artists */
+/* Now Playing: lyrics card, and the About the artist cards you swipe sideways */
 .sp-np-cards .sp-lyrcard { padding: 18px 20px; cursor: pointer; background: #3b3f63; flex: none; }
 .sp-np-cards .sp-lyrcard[hidden] { display: none; }
 .sp-lyrcard-h { display: block; font-size: 18px; font-weight: 800; margin-bottom: 10px; }
@@ -7337,12 +7337,9 @@ p.wr-note { display: block; }
 .sp-lyrcard-lines p.on { color: #fff; }
 .sp-lyrcard-lines.plain p { color: #fff; font-size: 18px; }
 .sp-lyrcard-more { display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 999px; background: #fff; color: #000; font-size: 14px; font-weight: 700; }
-.sp-npartists { flex: none; min-width: 0; }
-.sp-npartists-h { display: block; font-size: 20px; font-weight: 800; margin: 4px 0 12px; }
-.sp-npartists-row { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y; scrollbar-width: none; padding-bottom: 4px; }
-.sp-npartists-row::-webkit-scrollbar { display: none; }
-.sp-npa { flex: 0 0 104px; text-align: center; cursor: pointer; }
-.sp-npa-img { position: relative; display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; border-radius: 50%; overflow: hidden; background: #333; font-size: 34px; font-weight: 800; color: #b3b3b3; }
-.sp-npa-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sp-npa b { display: block; margin-top: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sp-npa small { display: block; font-size: 12px; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-abouts { flex: none; min-width: 0; display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.sp-abouts::-webkit-scrollbar { display: none; }
+.sp-abouts > .sp-npc { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.sp-abouts.many > .sp-npc { flex-basis: 88%; }
+.sp-abouts .sp-aname small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-abouts div[data-act="np-artist"] { cursor: pointer; }

@@ -776,7 +776,7 @@ var mzSp = (function () {
       case 'sp-popmore': mz.spPopMore = mz.spPopMore === v ? '' : v; SP.render(); break;
       case 'sp-stab': { srTab = v || ''; SP.render(); var sc = mzEl('wm-content'); if (sc) sc.scrollTop = 0; break; }
       case 'sp-lyr-seek': { var ms = parseInt(el.dataset.ms, 10); if (isFinite(ms)) { mzHaptic('tick'); mzMediaSeekTo(ms / 1000); if (lyr) lyr.user = 0; lyrSync(true); } break; }
-      case 'np-biomore': { mz.spBioOpen = !mz.spBioOpen; bioPaint(); break; }
+      case 'np-biomore': { var bio = el.closest('.sp-abody').querySelector('.sp-abio'); if (bio && bio.textContent.length > 200) { bio.classList.toggle('open'); bioPaint(bio); } break; }
       case 'sp-artistmenu': { var arm = mz.artists.get(v); if (arm) SP.artistMenu(arm); break; }
       case 'sp-qual': { var qt = mzCur(); if (qt) SP.qualMenu(qt); break; }
       case 'sp-qp-close': SP.qpToggle(); break;
@@ -1284,15 +1284,8 @@ var mzSp = (function () {
 
   function npCards(t) {
     var box = mzEl('sp-np-cards'); if (!box) return;
-    var cr = mzCredits(t), main = mz.artists.get(cr[0].id);
+    var cr = mzCredits(t);
     var html = '<section class="sp-npc sp-lyrcard" id="sp-np-lyrcard" data-act="np-lyrics" role="button" aria-label="Open the full lyrics" hidden><b class="sp-lyrcard-h">Lyrics</b><div class="sp-lyrcard-lines" id="sp-np-lyrlines"></div><span class="sp-lyrcard-more">Show full lyrics</span></section>';
-    if (main) {
-      var photo = artistImg(main, 900), fb = t.c ? mzCoverUrl(t.c, 700) : '';
-      var img = photo ? '<img alt="" src="' + esc(photo) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + ' onerror="' + IMG_FALLBACK + '">' : fb ? '<img alt="" src="' + esc(fb) + '" onerror="this.remove()">' : '';
-      html += '<section class="sp-npc"><div class="sp-aimgwrap" data-act="np-artist" data-v="' + esc(main.id) + '">' + img + '<span class="sp-aboutlabel">About the artist</span></div>' +
-        '<div class="sp-abody"><div class="sp-arow"><div class="sp-aname" data-act="np-artist" data-v="' + esc(main.id) + '" style="cursor:pointer"><b>' + esc(main.name) + '</b><small>' + esc(plural(main.tracks.length, 'song')) + ' in your library</small></div>' + '</div>' +
-        '<p class="sp-abio" id="sp-np-bio" data-aid="' + esc(main.id) + '" data-act="np-biomore"></p><a class="sp-abmore" id="sp-np-bio-more" data-act="np-biomore" hidden></a></div></section>';
-    }
     // credits: the credited artists first, then composers, lyricists and the like (an artist who is both gets one row)
     var rows = [], byId = {};
     cr.forEach(function (c) { var r = { id: c.id, name: c.name, roles: ['Main Artist'], main: true }; rows.push(r); byId[c.id] = r; });
@@ -1301,27 +1294,25 @@ var mzSp = (function () {
       if (!r) { r = { id: c[0], name: c[1], roles: [] }; rows.push(r); byId[c[0]] = r; }
       var lab = roleLabel(c[2]); if (lab && r.roles.indexOf(lab) < 0) r.roles.push(lab);
     });
-    if (rows.length) {
-      html += '<section class="sp-npartists"><b class="sp-npartists-h">Artists</b><div class="sp-npartists-row">' + rows.map(function (r) {
-        var known = mz.artists.get(r.id), photo = known ? artistImg(known, 300) : '', first = known && known.tracks.filter(function (x) { return x.c; })[0], fb = first ? mzCoverUrl(first.c, 300) : '';
-        var src = photo || fb;
-        return '<div class="sp-npa"' + (known ? ' data-act="np-artist" data-v="' + esc(r.id) + '" role="button"' : '') + '><span class="sp-npa-img">' + esc((r.name || '?').charAt(0).toUpperCase()) +
-          (src ? '<img loading="lazy" alt="" src="' + esc(src) + '"' + (photo && fb ? ' data-fb="' + esc(fb) + '"' : '') + ' onerror="' + IMG_FALLBACK + '">' : '') + '</span><b>' + esc(r.name) + '</b><small>' + esc(r.roles.join(' • ')) + '</small></div>';
-      }).join('') + '</div></section>';
-    }
+    html += '<div class="sp-abouts' + (rows.length > 1 ? ' many' : '') + '">' + rows.map(function (r) {
+      var known = mz.artists.get(r.id), photo = known ? artistImg(known, 900) : '', first = known && known.tracks.filter(function (x) { return x.c; })[0];
+      var fb = first ? mzCoverUrl(first.c, 700) : (r.main && t.c ? mzCoverUrl(t.c, 700) : ''), src = photo || fb, go = known ? ' data-act="np-artist" data-v="' + esc(r.id) + '"' : '';
+      return '<section class="sp-npc"><div class="sp-aimgwrap"' + go + '>' + (src ? '<img loading="lazy" alt="" src="' + esc(src) + '"' + (photo && fb ? ' data-fb="' + esc(fb) + '"' : '') + ' onerror="' + IMG_FALLBACK + '">' : '') +
+        '<span class="sp-aboutlabel">About the artist</span></div><div class="sp-abody"><div class="sp-arow"><div class="sp-aname"' + go + '><b>' + esc(r.name) + '</b><small>' + esc(r.roles.join(' • ') + (known ? ' · ' + plural(known.tracks.length, 'song') + ' in your library' : '')) + '</small></div></div>' +
+        (known ? '<p class="sp-abio" data-aid="' + esc(r.id) + '" data-act="np-biomore"></p><a class="sp-abmore" data-act="np-biomore" hidden></a>' : '') + '</div></section>';
+    }).join('') + '</div>';
     box.innerHTML = html;
     lyrLoad(t);
-    if (main) fetchAbout(main.id, function (d) {
-      var el = mzEl('sp-np-bio'); if (!el || el.dataset.aid !== main.id) return;                    // the song changed while this was loading
-      npBio = d.bio || ''; bioPaint();
+    Array.prototype.forEach.call(box.querySelectorAll('.sp-abio'), function (el) {
+      fetchAbout(el.dataset.aid, function (d) {
+        if (!el.isConnected) return;                              // the song changed while this was loading
+        el.textContent = d.bio || ''; bioPaint(el);
+      });
     });
   }
   // The biography: three lines to start with, "Read more" for the rest (tapping the text does the same)
-  var npBio = '';
-  function bioPaint() {
-    var el = mzEl('sp-np-bio'), more = mzEl('sp-np-bio-more'); if (!el) return;
-    var long = npBio.length > 200, open = !!mz.spBioOpen;
-    el.textContent = npBio; el.classList.toggle('open', open && long);
+  function bioPaint(el) {
+    var more = el.parentNode.querySelector('.sp-abmore'), long = el.textContent.length > 200, open = long && el.classList.contains('open');
     if (more) { more.hidden = !long; more.textContent = open ? 'Show less' : 'Read more'; }
     el.style.cursor = long ? 'pointer' : '';
   }
