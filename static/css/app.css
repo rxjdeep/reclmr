@@ -7328,7 +7328,7 @@ p.wr-note { display: block; }
 .wr-now { flex: 1; min-width: 0; font-size: 13px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wr-foot button { flex: none; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 18px; cursor: pointer; }
 
-/* Now Playing: lyrics card, and the About the artist cards you swipe sideways */
+/* Now Playing: lyrics card, and the the About the artist card with the artists swiped inside it */
 .sp-np-cards .sp-lyrcard { padding: 18px 20px; cursor: pointer; background: #3b3f63; flex: none; }
 .sp-np-cards .sp-lyrcard[hidden] { display: none; }
 .sp-lyrcard-h { display: block; font-size: 18px; font-weight: 800; margin-bottom: 10px; }
@@ -7337,9 +7337,11 @@ p.wr-note { display: block; }
 .sp-lyrcard-lines p.on { color: #fff; }
 .sp-lyrcard-lines.plain p { color: #fff; font-size: 18px; }
 .sp-lyrcard-more { display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 999px; background: #fff; color: #000; font-size: 14px; font-weight: 700; }
-.sp-abouts { flex: none; min-width: 0; display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.sp-about1 { position: relative; flex: none; min-width: 0; }
+.sp-about1 .sp-aboutlabel { z-index: 1; pointer-events: none; }
+.sp-abn { position: absolute; z-index: 1; top: 18px; right: 16px; font-size: 13px; font-weight: 700; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.sp-abouts { display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .sp-abouts::-webkit-scrollbar { display: none; }
-.sp-abouts > .sp-npc { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
-.sp-abouts.many > .sp-npc { flex-basis: 88%; }
+.sp-abslide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .sp-abouts .sp-aname small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-abouts div[data-act="np-artist"] { cursor: pointer; }
