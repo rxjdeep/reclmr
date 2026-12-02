@@ -777,7 +777,6 @@ var mzSp = (function () {
       case 'sp-stab': { srTab = v || ''; SP.render(); var sc = mzEl('wm-content'); if (sc) sc.scrollTop = 0; break; }
       case 'sp-lyr-seek': { var ms = parseInt(el.dataset.ms, 10); if (isFinite(ms)) { mzHaptic('tick'); mzMediaSeekTo(ms / 1000); if (lyr) lyr.user = 0; lyrSync(true); } break; }
       case 'np-biomore': { mz.spBioOpen = !mz.spBioOpen; bioPaint(); break; }
-      case 'sp-creditsall': { mz.spCreditsAll = !mz.spCreditsAll; var ct = mzCur(); if (ct) npCards(ct); break; }
       case 'sp-artistmenu': { var arm = mz.artists.get(v); if (arm) SP.artistMenu(arm); break; }
       case 'sp-qual': { var qt = mzCur(); if (qt) SP.qualMenu(qt); break; }
       case 'sp-qp-close': SP.qpToggle(); break;
@@ -868,6 +867,7 @@ var mzSp = (function () {
       if (!mzCur()) return;
       if (!npIsOpen) mzHaptic('open');
       npIsOpen = true;
+      var lc = mzCur(); if (lc) lyrLoad(lc);                     // the lyrics page may have taken over the highlighting
       n.style.visibility = 'visible'; n.setAttribute('aria-hidden', 'false'); w.classList.add('np-open');
       if (animate) npBusy = Date.now() + 560;                      // the cards and tint wait until the slide has finished
       npSync();                                                    // (already done when the drag began; a full redo here was a hitch at the start of the slide)
@@ -1171,7 +1171,7 @@ var mzSp = (function () {
         big.style.opacity = '0';
         big.addEventListener('load', function () { big.style.transition = 'opacity .16s ease-out'; big.style.opacity = '1'; }, { once: true });
       }
-      lyrLoad(t); npQual(t);
+      npQual(t);
       clearTimeout(npCardsT);
       if (Date.now() < npBusy) npCardsT = setTimeout(function () { var c = mzCur(); if (c && npTrack === c.f) npCards(c); }, Math.max(0, npBusy - Date.now()) + 40);
       else npCards(t);
@@ -1215,16 +1215,16 @@ var mzSp = (function () {
   function roleLabel(r) { return String(r || '').replace(/[_-]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
   // ─── lyrics: a card under the controls; synced lines light up as the song plays, and tapping a line jumps there ───
   var lyr = null, lyrCache = {};
-  function lyrLoad(t) {
-    var box = mzEl('sp-npl'); if (!box) return;
-    function off() { box.firstChild.textContent = ''; box.dataset.i = ''; lyr = null; }
+  function lyrLoad(t) {                                          // the player: a lyrics card above "About the artist"; tap it for the full page
+    var card = mzEl('sp-np-lyrcard'), box = mzEl('sp-np-lyrlines'); if (!card || !box) return;
+    function off() { card.hidden = true; box.innerHTML = ''; if (lyr && lyr.body === 'sp-np-lyrlines') lyr = null; }
     if (mz.prefs.lyr === false) { off(); return; }                 // switched off in the player's ⋮ menu
     function show(d) {
-      var c = mzCur(); if (!c || c.f !== t.f) return;
-      if (!d || !d.synced || !d.lines || !d.lines.length) { off(); return; }            // one live line needs timestamps
-      box.firstChild.textContent = '';
-      lyr = { f: t.f, synced: true, lines: d.lines, idx: -2, user: 0, body: 'sp-npl' };
-      lyrSync(true);
+      var c = mzCur(); if (!c || c.f !== t.f || mzEl('sp-np-lyrlines') !== box) return;
+      if (!d || !d.lines || !d.lines.length) { off(); return; }
+      box.innerHTML = d.lines.map(function (l) { return '<p>' + esc((d.synced ? l[1] : (typeof l === 'string' ? l : l[1])) || '♪') + '</p>'; }).join('');
+      box.classList.toggle('plain', !d.synced); box.scrollTop = 0; card.hidden = false;
+      if (mz.view.type !== 'lyrics' || npIsOpen) { lyr = { f: t.f, synced: !!d.synced, lines: d.lines, idx: -2, user: 0, body: 'sp-np-lyrlines' }; lyrSync(true); }
     }
     off();
     if (t.f in lyrCache) { show(lyrCache[t.f]); return; }
@@ -1236,15 +1236,6 @@ var mzSp = (function () {
     var ms = (mz.remote ? mzRemotePos() : (musicAudio ? musicAudio.currentTime : 0)) * 1000 + 250, L = lyr.lines, lo = 0, hi = L.length - 1, idx = -1;
     while (lo <= hi) { var mid = (lo + hi) >> 1; if (L[mid][0] <= ms) { idx = mid; lo = mid + 1; } else hi = mid - 1; }
     if (idx === lyr.idx && !force) return;
-    if (lyr.body === 'sp-npl') {                                  // the player: only the line being sung, between the cover and the title
-      var one = mzEl('sp-npl'); if (!one) return;
-      lyr.idx = idx;
-      var txt = idx >= 0 ? L[idx][1] : '';
-      if (one.dataset.i === String(idx) && !force) return;
-      one.dataset.i = idx; one.firstChild.textContent = txt;
-      one.classList.remove('in'); void one.offsetWidth; one.classList.add('in');
-      return;
-    }
     var body = mzEl(lyr.body); if (!body) return;
     var old = body.querySelector('p.on'); if (old) old.classList.remove('on');
     var cur = idx >= 0 ? body.children[idx] : null;
@@ -1293,7 +1284,8 @@ var mzSp = (function () {
 
   function npCards(t) {
     var box = mzEl('sp-np-cards'); if (!box) return;
-    var cr = mzCredits(t), main = mz.artists.get(cr[0].id), html = '';
+    var cr = mzCredits(t), main = mz.artists.get(cr[0].id);
+    var html = '<section class="sp-npc sp-lyrcard" id="sp-np-lyrcard" data-act="np-lyrics" role="button" aria-label="Open the full lyrics" hidden><b class="sp-lyrcard-h">Lyrics</b><div class="sp-lyrcard-lines" id="sp-np-lyrlines"></div><span class="sp-lyrcard-more">Show full lyrics</span></section>';
     if (main) {
       var photo = artistImg(main, 900), fb = t.c ? mzCoverUrl(t.c, 700) : '';
       var img = photo ? '<img alt="" src="' + esc(photo) + '"' + (fb ? ' data-fb="' + esc(fb) + '"' : '') + ' onerror="' + IMG_FALLBACK + '">' : fb ? '<img alt="" src="' + esc(fb) + '" onerror="this.remove()">' : '';
@@ -1310,14 +1302,15 @@ var mzSp = (function () {
       var lab = roleLabel(c[2]); if (lab && r.roles.indexOf(lab) < 0) r.roles.push(lab);
     });
     if (rows.length) {
-      var shown = mz.spCreditsAll ? rows : rows.slice(0, 4);
-      html += '<section class="sp-npc sp-credits"><div class="sp-credits-h"><b>Credits</b>' + (rows.length > 4 ? '<a data-act="sp-creditsall">' + (mz.spCreditsAll ? 'Show less' : 'Show all') + '</a>' : '') + '</div>' +
-        shown.map(function (r) {
-          var known = mz.artists.get(r.id);
-          return '<div class="sp-crow"><div class="sp-ct"><b' + (known ? ' class="link" data-act="np-artist" data-v="' + esc(r.id) + '"' : '') + '>' + esc(r.name) + '</b><small>' + esc(r.roles.join(' • ')) + '</small></div>' + '</div>';
-        }).join('') + '</section>';
+      html += '<section class="sp-npartists"><b class="sp-npartists-h">Artists</b><div class="sp-npartists-row">' + rows.map(function (r) {
+        var known = mz.artists.get(r.id), photo = known ? artistImg(known, 300) : '', first = known && known.tracks.filter(function (x) { return x.c; })[0], fb = first ? mzCoverUrl(first.c, 300) : '';
+        var src = photo || fb;
+        return '<div class="sp-npa"' + (known ? ' data-act="np-artist" data-v="' + esc(r.id) + '" role="button"' : '') + '><span class="sp-npa-img">' + esc((r.name || '?').charAt(0).toUpperCase()) +
+          (src ? '<img loading="lazy" alt="" src="' + esc(src) + '"' + (photo && fb ? ' data-fb="' + esc(fb) + '"' : '') + ' onerror="' + IMG_FALLBACK + '">' : '') + '</span><b>' + esc(r.name) + '</b><small>' + esc(r.roles.join(' • ')) + '</small></div>';
+      }).join('') + '</div></section>';
     }
     box.innerHTML = html;
+    lyrLoad(t);
     if (main) fetchAbout(main.id, function (d) {
       var el = mzEl('sp-np-bio'); if (!el || el.dataset.aid !== main.id) return;                    // the song changed while this was loading
       npBio = d.bio || ''; bioPaint();
