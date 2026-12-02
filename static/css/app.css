@@ -7346,7 +7346,10 @@ p.wr-note { display: block; }
 .sp-abouts .sp-aname small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-abouts div[data-act="np-artist"] { cursor: pointer; }
 .sp-about1 { overflow: hidden; }
-.sp-abshade { position: absolute; z-index: 2; top: 0; height: 254px; width: 56px; pointer-events: none; }
-.sp-abshade[hidden] { display: none; }
-.sp-abshade.next { right: 0; background: linear-gradient(to left, rgba(0,0,0,.8), rgba(0,0,0,.35) 45%, transparent); }
-.sp-abshade.prev { left: 0; background: linear-gradient(to right, rgba(0,0,0,.8), rgba(0,0,0,.35) 45%, transparent); }
+/* part of the next artist shows inside the card; the last one shows part of the one before */
+.sp-abouts.many { gap: 4px; }
+.sp-abouts.many > .sp-abslide { flex-basis: 84%; scroll-snap-align: center; }
+.sp-abouts.many > .sp-abslide:first-child { scroll-snap-align: start; }
+.sp-abouts.many > .sp-abslide:last-child { scroll-snap-align: end; }
+.sp-abouts.many .sp-abody { transition: opacity .2s; }
+.sp-abouts.many > .sp-abslide:not(.on) .sp-abody { opacity: .35; }
