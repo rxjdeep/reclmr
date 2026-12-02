@@ -1294,7 +1294,7 @@ var mzSp = (function () {
       if (!r) { r = { id: c[0], name: c[1], roles: [] }; rows.push(r); byId[c[0]] = r; }
       var lab = roleLabel(c[2]); if (lab && r.roles.indexOf(lab) < 0) r.roles.push(lab);
     });
-    if (rows.length) html += '<section class="sp-npc sp-about1"><span class="sp-aboutlabel">About the artist</span>' + (rows.length > 1 ? '<span class="sp-abn">1 / ' + rows.length + '</span>' : '') + '<div class="sp-abouts' + (rows.length > 1 ? ' many' : '') + '">' + rows.map(function (r) {
+    if (rows.length) html += '<section class="sp-npc sp-about1"><span class="sp-aboutlabel">About the artist</span>' + (rows.length > 1 ? '<span class="sp-abn">1 / ' + rows.length + '</span><i class="sp-abshade prev" hidden></i><i class="sp-abshade next"></i>' : '') + '<div class="sp-abouts' + (rows.length > 1 ? ' many' : '') + '">' + rows.map(function (r) {
       var known = mz.artists.get(r.id), photo = known ? artistImg(known, 900) : '', first = known && known.tracks.filter(function (x) { return x.c; })[0];
       var fb = first ? mzCoverUrl(first.c, 700) : (r.main && t.c ? mzCoverUrl(t.c, 700) : ''), src = photo || fb, go = known ? ' data-act="np-artist" data-v="' + esc(r.id) + '"' : '';
       return '<div class="sp-abslide"><div class="sp-aimgwrap"' + go + '>' + (src ? '<img loading="lazy" alt="" src="' + esc(src) + '"' + (photo && fb ? ' data-fb="' + esc(fb) + '"' : '') + ' onerror="' + IMG_FALLBACK + '">' : '') +
@@ -1308,6 +1308,7 @@ var mzSp = (function () {
     if (strip && count) strip.addEventListener('scroll', function () {
       var room = strip.scrollWidth - strip.clientWidth, at = room > 0 ? Math.round(strip.scrollLeft / room * (strip.children.length - 1)) : 0;
       mark(at);
+      box.querySelector('.sp-abshade.prev').hidden = at <= 0; box.querySelector('.sp-abshade.next').hidden = at >= strip.children.length - 1;
       count.textContent = (at + 1) + ' / ' + strip.children.length;
       Array.prototype.forEach.call(strip.querySelectorAll('.sp-abio.open'), function (b) { if (b.closest('.sp-abslide') !== strip.children[at]) { b.classList.remove('open'); bioPaint(b); } });       // an opened bio would leave the others a tall blank
     }, { passive: true });

@@ -7348,8 +7348,15 @@ p.wr-note { display: block; }
 .sp-about1 { overflow: hidden; }
 /* part of the next artist shows inside the card; the last one shows part of the one before */
 .sp-abouts.many { gap: 4px; }
-.sp-abouts.many > .sp-abslide { flex-basis: 93%; scroll-snap-align: center; }
+.sp-abouts.many > .sp-abslide { flex-basis: 84%; scroll-snap-align: center; }
 .sp-abouts.many > .sp-abslide:first-child { scroll-snap-align: start; }
 .sp-abouts.many > .sp-abslide:last-child { scroll-snap-align: end; }
 .sp-abouts.many .sp-abody { transition: opacity .2s; }
 .sp-abouts.many > .sp-abslide:not(.on) .sp-abody { opacity: .35; }
+/* a strong shadow over the part of the neighbouring artist */
+.sp-abouts.many .sp-aimgwrap { transition: filter .2s; }
+.sp-abshade { position: absolute; z-index: 2; top: 0; height: 254px; width: 96px; pointer-events: none; }
+.sp-abshade[hidden] { display: none; }
+.sp-abshade.next { right: 0; background: linear-gradient(to left, rgba(0,0,0,.95), rgba(0,0,0,.75) 45%, transparent); }
+.sp-abshade.prev { left: 0; background: linear-gradient(to right, rgba(0,0,0,.95), rgba(0,0,0,.75) 45%, transparent); }
+.sp-about1 .sp-abn { z-index: 3; }
