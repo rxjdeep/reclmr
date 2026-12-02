@@ -7355,8 +7355,8 @@ p.wr-note { display: block; }
 .sp-abouts.many > .sp-abslide:not(.on) .sp-abody { opacity: .35; }
 /* a strong shadow over the part of the neighbouring artist */
 .sp-abouts.many .sp-aimgwrap { transition: filter .2s; }
-.sp-abshade { position: absolute; z-index: 2; top: 0; height: 254px; width: 96px; pointer-events: none; }
+.sp-abshade { position: absolute; z-index: 2; top: 0; height: 254px; width: 150px; pointer-events: none; }
 .sp-abshade[hidden] { display: none; }
-.sp-abshade.next { right: 0; background: linear-gradient(to left, rgba(0,0,0,.95), rgba(0,0,0,.75) 45%, transparent); }
-.sp-abshade.prev { left: 0; background: linear-gradient(to right, rgba(0,0,0,.95), rgba(0,0,0,.75) 45%, transparent); }
+.sp-abshade.next { right: 0; background: linear-gradient(to left, #000, #000 12%, rgba(0,0,0,.85) 45%, transparent); }
+.sp-abshade.prev { left: 0; background: linear-gradient(to right, #000, #000 12%, rgba(0,0,0,.85) 45%, transparent); }
 .sp-about1 .sp-abn { z-index: 3; }
