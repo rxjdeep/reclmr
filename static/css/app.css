@@ -7360,3 +7360,16 @@ p.wr-note { display: block; }
 .sp-abshade.next { right: 0; background: linear-gradient(to left, #000, #000 12%, rgba(0,0,0,.85) 45%, transparent); }
 .sp-abshade.prev { left: 0; background: linear-gradient(to right, #000, #000 12%, rgba(0,0,0,.85) 45%, transparent); }
 .sp-about1 .sp-abn { z-index: 3; }
+/* Show all on a phone: Spotify's Recents layout */
+.sp-ls .sp-lshead { position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; margin-bottom: 8px; }
+.sp-ls .sp-lshead .sp-mback { position: absolute; left: -6px; top: 50%; margin: 0; transform: translateY(-50%); }
+.sp-ls .sp-lshead b { font-size: 16px; font-weight: 500; }
+.sp-ls h2 { margin: 18px 4px 8px; font-size: 20px; font-weight: 800; }
+.sp-lsrow { display: flex; align-items: center; gap: 12px; padding: 7px 0; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 70px; -webkit-tap-highlight-color: transparent; }
+.sp-lsrow > :first-child { flex: none; width: 56px; height: 56px; min-width: 56px; box-shadow: none; }
+.sp-lsrow > :first-child:not(.round) { border-radius: 3px; }
+.sp-lstx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sp-lstx b { font-size: 16px; font-weight: 400; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-lstx small { font-size: 13px; line-height: 1.3; color: #b3b3b3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sp-lsmore { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: #b3b3b3; cursor: pointer; }
+.wm[data-mzt="spotify"] .sp-ls .sp-lshead .sp-mback { background: none; }

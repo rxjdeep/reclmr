@@ -8,9 +8,19 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.22.9"
+VERSION = "0.23.0"
 
 CHANGELOG = [
+    {
+        "version": "0.23.0",
+        "date": "2026-12-03",
+        "changes": [
+            "Show all pages on the phone look like Spotify's Recents",
+            "Centred title, picture rows with a detail line and a button for the menu",
+            "Recently played and Recently added are grouped by day",
+            "Applies to Recently played, Top artists, Recently added and Albums for you",
+        ]
+    },
     {
         "version": "0.22.9",
         "date": "2026-12-03",

@@ -325,6 +325,50 @@ var mzSp = (function () {
     return parts.concat([plural(tracks.length, 'song') + (tracks.length ? ', ' + mzDur(sumDur(tracks)) : '')]).filter(Boolean).join(' <span class="dot">•</span> ');
   }
 
+  // ─── "Show all" on a phone: a plain list like Spotify's Recents (title in the middle, picture rows, date headings) ──
+  var forYou = null;                                              // the same order on Home and on its Show all page
+  function forYouList() {
+    if (!forYou) forYou = mzShuffled(albumsArr().filter(function (a) { return a.tracks.length >= 4; }));
+    return forYou;
+  }
+  function dayLabel(sec) {
+    if (!sec) return 'Earlier';
+    var d = new Date(sec * 1000), now = new Date();
+    if (d.toDateString() === now.toDateString()) return 'Today';
+    if (d.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString()) return 'Yesterday';
+    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  var CHEV = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 10.5 12 14.5 16 10.5"/></svg>';
+  function lsRow(k, v, cover, title, sub) {
+    return '<div class="sp-lsrow" data-act="sp-open" data-k="' + k + '" data-v="' + esc(v) + '">' + cover + '<span class="sp-lstx"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' +
+      '<button class="sp-lsmore" data-act="sp-lsmore" data-k="' + k + '" data-v="' + esc(v) + '" aria-label="More options">' + CHEV + '</button></div>';
+  }
+  function albumRow(al, lead) { return lsRow('album', al.id, albumCov(al, 160), al.name, (lead ? lead + ' • ' : '') + (al.tracks.length === 1 ? 'Single' : 'Album') + ' • ' + al.artist); }
+  function artistRow(a, lead) { return lsRow('artist', a.id, artistCov(a, 160), a.name, (lead ? lead + ' • ' : '') + 'Artist'); }
+  function dated(items, when, row) {                              // newest first, a heading where the day changes
+    var last = '';
+    return items.map(function (x) { var d = dayLabel(when(x)), h = d === last ? '' : '<h2>' + d + '</h2>'; last = d; return h + row(x); }).join('');
+  }
+  function listing(title, rows) {
+    return { html: '<div class="sp-page sp-ls" id="sp-page"><div class="sp-pbody"><div class="sp-lshead"><button class="sp-mback" onclick="history.back()" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><b>' + esc(title) + '</b></div>' + (rows || '<div class="sp-empty">Nothing here yet.</div>') + '</div></div>', hue: 230 };
+  }
+  function phoneListing(v) {
+    if (v.type === 'recent') return listing('Recently added', dated(musicPlaylist.slice().sort(function (a, b) { return b.a - a.a; }).slice(0, 200), function (t) { return t.a; },
+      function (t) { return lsRow('song', t.f, trackCov(t, 160), t.t, 'Song • ' + t.ar); }));
+    if (v.type === 'albums') {
+      if (v.key === 'played') return listing('Recents', dated(albumsArr().filter(albumLastPlayed).sort(function (a, b) { return albumLastPlayed(b) - albumLastPlayed(a); }).slice(0, 200), albumLastPlayed, function (al) {
+        var d = dayLabel(albumLastPlayed(al)), n = al.tracks.filter(function (t) { return t.lp && dayLabel(t.lp) === d; }).length;
+        return albumRow(al, plural(n, 'song') + ' played');
+      }));
+      if (v.key === 'foryou') return listing('Albums for you', forYouList().map(function (al) { return albumRow(al); }).join(''));
+      return listing('Albums', albumsArr().sort(function (a, b) { return a.artist.localeCompare(b.artist) || a.name.localeCompare(b.name); }).map(function (al) { return albumRow(al); }).join(''));
+    }
+    var arts = Array.from(mz.artists.values());
+    if (v.key === 'top') return listing('Your top artists', arts.filter(function (a) { return !/unknown/i.test(a.name) && artistPlays(a); }).sort(function (a, b) { return artistPlays(b) - artistPlays(a); }).slice(0, 100)
+      .map(function (a) { return artistRow(a, plural(artistPlays(a), 'play')); }).join(''));
+    return listing('Artists', arts.sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (a) { return artistRow(a, plural(a.tracks.length, 'song')); }).join(''));
+  }
+
   // ─── views ─────────────────────────────────────────────
   function homeView() {
     var h = new Date().getHours(), greet = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -341,12 +385,13 @@ var mzSp = (function () {
     var shelves = '';
     var mx = mixes();
     shelves += shelf('Made for ' + ME, mx.map(mixCard));
-    shelves += shelf('Recently played', recentAlb.slice(0, 20).map(albumCard), 'albums');
+    shelves += shelf('Recently played', recentAlb.slice(0, 20).map(albumCard), 'albums/played');
     var topArt = Array.from(mz.artists.values()).filter(function (a) { return !/unknown/i.test(a.name) && a.tracks.length >= 3; })
       .sort(function (a, b) { return artistPlays(b) - artistPlays(a) || b.tracks.length - a.tracks.length; }).slice(0, 20);
-    shelves += shelf('Your top artists', topArt.map(artistCard), 'artists');
+    shelves += shelf('Your top artists', topArt.map(artistCard), 'artists/top');
     shelves += shelf('Recently added', musicPlaylist.slice().sort(function (a, b) { return b.a - a.a; }).slice(0, 20).map(trackCard), 'recent');
-    shelves += shelf('Albums for you', mzShuffled(albumsArr().filter(function (a) { return a.tracks.length >= 4; })).slice(0, 20).map(albumCard), 'albums');
+    forYou = null;
+    shelves += shelf('Albums for you', forYouList().slice(0, 20).map(albumCard), 'albums/foryou');
     shelves += shelf('Your playlists', mz.playlists.slice(0, 20).map(plCard));
     return { html: '<div class="sp-page sp-home" id="sp-page"><div class="sp-pbody"><div class="sp-mtop">' + AVATAR + '</div><h1 class="sp-greet">' + greet + '</h1>' + q + shelves + '</div></div>', hue: 150 + (h * 7) % 120 };
   }
@@ -476,6 +521,7 @@ var mzSp = (function () {
 
   function build() {
     var v = mz.view, all = musicPlaylist;
+    if (mzIsMobile() && (v.type === 'albums' || v.type === 'artists' || v.type === 'recent')) return phoneListing(v);
     switch (v.type) {
       case 'home': return homeView();
       case 'search': return searchView();
@@ -786,7 +832,14 @@ var mzSp = (function () {
       case 'sp-playpage': mzPlayList(mz.ctx, 0); break;
       case 'sp-shufflepage': mzPlayList(mz.ctx, 0, true); SP.render(); break;
       case 'play-row': e.stopPropagation(); mzPlayCtx(parseInt(el.dataset.c, 10)); break;
-      case 'sp-showall': mzGo(v); break;
+      case 'sp-showall': { var to = v.split('/'); mzGo(to[0], to[1]); break; }
+      case 'sp-lsmore': {                                                    // the round button on a Show all row: that thing's menu
+        e.stopPropagation();
+        if (k === 'song') { var lt = mz.byId.get(v); if (lt) SP.trackMenu(lt); }
+        else if (k === 'album') { var la = mz.albums.get(v); if (la) SP.albumMenu(la); }
+        else { var lr = mz.artists.get(v); if (lr) SP.artistMenu(lr); }
+        break;
+      }
       case 'sp-clearq':
         if (mz.remote) { mzCmd('qclear'); break; }
         mz.queue = mz.queue.slice(mz.qi, mz.qi + 1); mz.qi = mz.queue.length ? 0 : -1; mz.origQueue = null; mzSaveState(true); mzRender(); break;
