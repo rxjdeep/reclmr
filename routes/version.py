@@ -8,9 +8,19 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.25.0"
+VERSION = "0.25.1"
 
 CHANGELOG = [
+    {
+        "version": "0.25.1",
+        "date": "2026-12-10",
+        "changes": [
+            "Lighter video viewer",
+            "Outside full screen the buttons are plain icons under the video and stay put",
+            "Full screen shows only the video, tap for the seek bar",
+            "Removed the big centre button and the floating pills",
+        ]
+    },
     {
         "version": "0.25.0",
         "date": "2026-12-10",

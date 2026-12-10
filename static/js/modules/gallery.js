@@ -454,7 +454,7 @@ function glbStopVideo() {
     v.remove();
     var p = s.querySelector('.glb-play'); if (p) p.style.display = '';
   });
-  ['glb-vc', 'glb-vbig', 'glb-vstatus'].forEach(function (id) { glEl(id).hidden = true; });
+  ['glb-vc', 'glb-vstatus'].forEach(function (id) { glEl(id).hidden = true; });
 }
 
 // ── video: our own controls, so nothing sits on top of the scrub bar ──
@@ -488,13 +488,14 @@ function glbPaintVideo() {
   var state = (v.paused ? 'play' : 'pause') + (v.muted ? 'muted' : 'sound');
   if (glb.vstate !== state) {
     glb.vstate = state;
-    glEl('glb-vplay').innerHTML = glEl('glb-vbig').innerHTML = UI_ICON[v.paused ? 'play' : 'pause'];
+    glEl('glb-vplay').innerHTML = UI_ICON[v.paused ? 'play' : 'pause'];
     glEl('glb-vmute').innerHTML = UI_ICON[v.muted ? 'muted' : 'sound'];
   }
 }
 function glbShowUi(on) { glb.chrome = on; glb.root.classList.toggle('hide-ui', !on); if (on) glbAutoHide(); else clearTimeout(glb.hideT); }
 function glbAutoHide() {
   clearTimeout(glb.hideT);
+  if (!document.fullscreenElement) return;
   glb.hideT = setTimeout(function () { var v = glbVideo(); if (v && !v.paused && !glb.infoOpen) glbShowUi(false); }, 2500);
 }
 // Jellyfin style: the original if this device can decode it, else (or when 720p is picked) converted live from any second
@@ -537,7 +538,7 @@ async function glbLoadVideo(it, v) {
   catch (_) { if (v.isConnected) glbStatus('This video couldn\'t be played. You can still download it.'); return; }
   if (!v.isConnected) return;
   v.info = d;
-  glEl('glb-vc').hidden = glEl('glb-vbig').hidden = false;
+  glEl('glb-vc').hidden = false;
   glEl('glb-vfull').hidden = !document.fullscreenEnabled;
   glbSource(it, v, 0, true);
 }
@@ -545,6 +546,8 @@ async function glbLoadVideo(it, v) {
 function glbActivate() {
   glbStopVideo(); glb.s = 1; glb.tx = glb.ty = 0; glb.origFor = '';
   var it = glb.items[glb.i]; if (!it) return;
+  glb.root.classList.toggle('video', it.t === 'v');
+  if (it.t === 'v') glbShowUi(true);
   var s = glbCurSlide();
   if (it.t === 'v') {
     var v = document.createElement('video'); v.className = 'glb-video'; v.playsInline = true; v.preload = 'auto';
@@ -744,7 +747,7 @@ function initGlbEvents() {
       return;
     }
     lastTap = { t: now, x: e.clientX, y: e.clientY };
-    clearTimeout(tapTimer); tapTimer = setTimeout(glbToggleChrome, 260);
+    clearTimeout(tapTimer); tapTimer = setTimeout(isVideo && !document.fullscreenElement ? glbPlayPause : glbToggleChrome, 260);
   }
 
   st.addEventListener('wheel', function (e) {
@@ -766,6 +769,11 @@ function initGlbEvents() {
     else if (e.key === '+' || e.key === '=') glbZoomAt(glb.s * 1.4, st.clientWidth / 2, st.clientHeight / 2, true);
     else if (e.key === '-') { glbZoomAt(glb.s / 1.4, st.clientWidth / 2, st.clientHeight / 2, true); glbClampPan(); glbApply(true); }
     else if (e.key === '0') glbZoomAt(1, 0, 0, true);
+  });
+  document.addEventListener('fullscreenchange', function () {
+    var on = !!document.fullscreenElement;
+    glb.root.classList.toggle('fs', on);
+    if (glb.open) glbShowUi(!on);
   });
   window.addEventListener('resize', function () { if (glb.open) { glbClampPan(); glbApply(); } });
 }
