@@ -8,9 +8,18 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.25.1"
+VERSION = "0.25.2"
 
 CHANGELOG = [
+    {
+        "version": "0.25.2",
+        "date": "2026-12-10",
+        "changes": [
+            "Gallery videos convert on the graphics chip",
+            "Live conversion uses the Intel graphics chip through Jellyfin ffmpeg when the app has access, which ends the buffering on 4K HDR",
+            "Very heavy videos start in 720p, tap to switch to Original",
+        ]
+    },
     {
         "version": "0.25.1",
         "date": "2026-12-10",

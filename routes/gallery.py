@@ -177,7 +177,8 @@ def _video_target():
 @limiter.exempt
 def gallery_video():
     """What's in the file, so the viewer can decide between the original and a live conversion."""
-    return jsonify(_video_target()[1])
+    info = _video_target()[1]
+    return jsonify(dict(info, gpu=video_stream.gpu_usable(info)))
 
 
 @bp.route('/api/gallery/stream')

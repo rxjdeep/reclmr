@@ -503,11 +503,15 @@ function glbCanPlay(v, d) {
   var codec = d.codec === 'hevc' ? (d.ten ? 'hvc1.2.4.L153.B0' : 'hvc1.1.6.L153.B0') : d.codec === 'h264' ? 'avc1.640028' : d.codec === 'vp9' ? 'vp09.00.40.08' : d.codec === 'vp8' ? 'vp8' : '';
   return !!codec && !!v.canPlayType('video/' + (/^vp/.test(d.codec) ? 'webm' : 'mp4') + '; codecs="' + codec + '"');
 }
-function glbWant720() { try { return localStorage.getItem('glQuality') === '720'; } catch (_) { return false; } }
+// until the user picks: files too heavy for a phone connection get 720p, if the server's graphics chip can keep up
+function glbWant720(d) {
+  var q = ''; try { q = localStorage.getItem('glQuality') || ''; } catch (_) {}
+  return q ? q === '720' : d.gpu && d.rate > 25e6;
+}
 function glbDur(v) { return v.info ? v.info.dur : 0; }
 function glbPos(v) { return (v.offset || 0) + v.currentTime; }
 function glbSource(it, v, at, play) {
-  var d = v.info, live = v.failed || !glbCanPlay(v, d) || glbWant720();
+  var d = v.info, live = v.failed || !glbCanPlay(v, d) || glbWant720(d);
   v.live = live; v.offset = live ? at : 0;
   v.src = live ? '/api/gallery/stream?path=' + uiQuery(it.p) + '&t=' + at.toFixed(2) : uiFileUrl(it);
   if (!live && at) v.addEventListener('loadedmetadata', function () { v.currentTime = at; }, { once: true });
@@ -524,7 +528,7 @@ function glbJump(to) {
 }
 function glbQuality() {
   var v = glbVideo(); if (!v || !v.info || v.failed || !glbCanPlay(v, v.info)) return;   // no choice: this device needs the conversion
-  try { localStorage.setItem('glQuality', glbWant720() ? '' : '720'); } catch (_) {}
+  try { localStorage.setItem('glQuality', v.live ? 'orig' : '720'); } catch (_) {}
   glbSource(glb.items[glb.i], v, glbPos(v), !v.paused); glbAutoHide();
 }
 function glbVideoError(it, v) {
