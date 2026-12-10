@@ -408,3 +408,4 @@ html.glb-lock, html.glb-lock body { overflow: hidden; }
 .glb-vbig { position: absolute; z-index: 5; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .glb-vstatus { position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80%; padding: 10px 18px; border-radius: 999px; background: rgba(0, 0, 0, .72); font-size: 14px; text-align: center; pointer-events: none; }
 .glb.hide-ui .glb-vc, .glb.hide-ui .glb-vbig, .glb.info .glb-vc, .glb.info .glb-vbig { opacity: 0; pointer-events: none; }
+.glb-vq { width: auto; padding: 0 4px; font-size: 11px; font-weight: 600; }

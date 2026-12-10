@@ -447,7 +447,7 @@ function glbPreload() { [glbItem(-2), glbItem(2)].forEach(function (it) { if (it
 function glbCurSlide() { return glb.sl[1]; }
 function glbCurImg() { return glbCurSlide().querySelector('.glb-img'); }
 function glbStopVideo() {
-  clearTimeout(glb.poll); clearTimeout(glb.hideT);
+  clearTimeout(glb.hideT); clearTimeout(glb.seekT); glb.seeking = false;
   glb.sl.forEach(function (s) {
     var v = s.querySelector('video'); if (!v) return;
     try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {}
@@ -461,20 +461,29 @@ function glbStopVideo() {
 function glbVideo() { return glbCurSlide().querySelector('video'); }
 function glbStatus(text) { var el = glEl('glb-vstatus'); el.textContent = text; el.hidden = !text; }
 function glbPlayPause() { var v = glbVideo(); if (!v || !v.src) return; if (v.paused) v.play().catch(function () {}); else v.pause(); }
-function glbSkip(sec) { var v = glbVideo(); if (!v || !v.duration) return; v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + sec)); glbPaintVideo(); }
-function glbSeek(val) { var v = glbVideo(); if (!v || !v.duration) return; v.currentTime = val / 1000 * v.duration; glbPaintVideo(true); glbAutoHide(); }
+function glbSkip(sec) { var v = glbVideo(); if (!v || !v.info) return; glbJump(glbPos(v) + sec); glbPaintVideo(); }
+function glbSeek(val) {   // dragging only moves the numbers; the video jumps once the finger rests, so a live stream isn't restarted on every pixel
+  var v = glbVideo(); if (!v || !v.info) return;
+  var to = val / 1000 * glbDur(v);
+  glb.seeking = true; clearTimeout(glb.seekT);
+  glb.seekT = setTimeout(function () { glb.seeking = false; glbJump(to); }, 250);
+  glEl('glb-vcur').textContent = uiDuration(Math.floor(to));
+  glEl('glb-vseek').style.setProperty('--p', (val / 10) + '%'); glbAutoHide();
+}
 function glbMute() { var v = glbVideo(); if (!v) return; v.muted = !v.muted; glb.muted = v.muted; glbPaintVideo(); glbAutoHide(); }
 function glbFull() {
   if (document.fullscreenElement) { document.exitFullscreen(); return; }
   var v = glbVideo(), wide = v && v.videoWidth > v.videoHeight;
   glb.root.requestFullscreen().then(function () { if (wide && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {});
 }
-function glbPaintVideo(dragging) {
+function glbPaintVideo() {
   var v = glbVideo(); if (!v) return;
-  var dur = v.duration || 0, pos = dur ? v.currentTime / dur : 0, seek = glEl('glb-vseek');
-  if (!dragging) seek.value = Math.round(pos * 1000);
-  seek.style.setProperty('--p', (pos * 100) + '%');
-  glEl('glb-vcur').textContent = uiDuration(Math.floor(v.currentTime));
+  var dur = glbDur(v), at = glbPos(v), pos = dur ? Math.min(1, at / dur) : 0, seek = glEl('glb-vseek');
+  if (!glb.seeking) {
+    seek.value = Math.round(pos * 1000);
+    seek.style.setProperty('--p', (pos * 100) + '%');
+    glEl('glb-vcur').textContent = uiDuration(Math.floor(at));
+  }
   glEl('glb-vdur').textContent = uiDuration(dur);
   var state = (v.paused ? 'play' : 'pause') + (v.muted ? 'muted' : 'sound');
   if (glb.vstate !== state) {
@@ -488,23 +497,51 @@ function glbAutoHide() {
   clearTimeout(glb.hideT);
   glb.hideT = setTimeout(function () { var v = glbVideo(); if (v && !v.paused && !glb.infoOpen) glbShowUi(false); }, 2500);
 }
-// ask the server what to play; heavy originals get a light copy, which may still be in the making
+// Jellyfin style: the original if this device can decode it, else (or when 720p is picked) converted live from any second
+function glbCanPlay(v, d) {
+  var codec = d.codec === 'hevc' ? (d.ten ? 'hvc1.2.4.L153.B0' : 'hvc1.1.6.L153.B0') : d.codec === 'h264' ? 'avc1.640028' : d.codec === 'vp9' ? 'vp09.00.40.08' : d.codec === 'vp8' ? 'vp8' : '';
+  return !!codec && !!v.canPlayType('video/' + (/^vp/.test(d.codec) ? 'webm' : 'mp4') + '; codecs="' + codec + '"');
+}
+function glbWant720() { try { return localStorage.getItem('glQuality') === '720'; } catch (_) { return false; } }
+function glbDur(v) { return v.info ? v.info.dur : 0; }
+function glbPos(v) { return (v.offset || 0) + v.currentTime; }
+function glbSource(it, v, at, play) {
+  var d = v.info, live = v.failed || !glbCanPlay(v, d) || glbWant720();
+  v.live = live; v.offset = live ? at : 0;
+  v.src = live ? '/api/gallery/stream?path=' + uiQuery(it.p) + '&t=' + at.toFixed(2) : uiFileUrl(it);
+  if (!live && at) v.addEventListener('loadedmetadata', function () { v.currentTime = at; }, { once: true });
+  glEl('glb-vq').textContent = live ? '720p' : 'Original';
+  if (play) v.play().catch(function () { glbPaintVideo(); });
+}
+function glbJump(to) {
+  var v = glbVideo(); if (!v || !v.info) return;
+  to = Math.max(0, Math.min(glbDur(v) - 0.2, to));
+  if (!v.live) { v.currentTime = to; return; }
+  var b = v.buffered, rel = to - v.offset;
+  for (var i = 0; i < b.length; i++) if (rel >= b.start(i) && rel <= b.end(i)) { v.currentTime = rel; return; }
+  glbSource(glb.items[glb.i], v, to, !v.paused);
+}
+function glbQuality() {
+  var v = glbVideo(); if (!v || !v.info || v.failed || !glbCanPlay(v, v.info)) return;   // no choice: this device needs the conversion
+  try { localStorage.setItem('glQuality', glbWant720() ? '' : '720'); } catch (_) {}
+  glbSource(glb.items[glb.i], v, glbPos(v), !v.paused); glbAutoHide();
+}
+function glbVideoError(it, v) {
+  if (!v.getAttribute('src')) return;
+  if (!v.live) { v.failed = true; glbSource(it, v, v.currentTime || 0, true); return; }
+  glbStatus('This video couldn\'t be played. You can still download it.');
+}
 async function glbLoadVideo(it, v) {
   var d;
-  try { d = await (await fetch('/api/gallery/video?path=' + uiQuery(it.p))).json(); } catch (_) { d = { state: 'error' }; }
+  try { var r = await fetch('/api/gallery/video?path=' + uiQuery(it.p)); if (!r.ok) throw r; d = await r.json(); }
+  catch (_) { if (v.isConnected) glbStatus('This video couldn\'t be played. You can still download it.'); return; }
   if (!v.isConnected) return;
-  if (d.state === 'preparing') {
-    glbStatus('Preparing video… ' + d.pct + '%');
-    glb.poll = setTimeout(function () { glbLoadVideo(it, v); }, 1200);
-    return;
-  }
-  if (d.state !== 'ready') { glbStatus('This video couldn\'t be played. You can still download it.'); return; }
-  glbStatus('');
-  v.src = d.copy ? '/api/gallery/video-copy?path=' + uiQuery(it.p) : uiFileUrl(it);
+  v.info = d;
   glEl('glb-vc').hidden = glEl('glb-vbig').hidden = false;
   glEl('glb-vfull').hidden = !document.fullscreenEnabled;
-  v.play().catch(function () { glbPaintVideo(); });
+  glbSource(it, v, 0, true);
 }
+
 function glbActivate() {
   glbStopVideo(); glb.s = 1; glb.tx = glb.ty = 0; glb.origFor = '';
   var it = glb.items[glb.i]; if (!it) return;
@@ -517,7 +554,9 @@ function glbActivate() {
     ['loadedmetadata', 'timeupdate', 'volumechange', 'seeked'].forEach(function (n) { v.addEventListener(n, function () { glbPaintVideo(); }); });
     v.addEventListener('play', function () { glbPaintVideo(); glbAutoHide(); });
     v.addEventListener('pause', function () { glbPaintVideo(); glbShowUi(true); });
-    v.addEventListener('error', function () { if (v.getAttribute('src')) glbStatus('This video couldn\'t be played. You can still download it.'); });
+    v.addEventListener('error', function () { glbVideoError(it, v); });
+    v.addEventListener('waiting', function () { glbStatus('Loading…'); });
+    v.addEventListener('playing', function () { glbStatus(''); });
     glb.vstate = ''; glbShowUi(true); glbPaintVideo();
     glbLoadVideo(it, v);
   }

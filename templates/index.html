@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#0a0a0f">
   <link rel="manifest" href="/static/manifest.json">
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
-  <link rel="stylesheet" href="/static/css/app.css?v=419">
-  <link rel="stylesheet" href="/static/css/onboarding.css?v=419">
-  <link rel="stylesheet" href="/static/css/gallery.css?v=419">
+  <link rel="stylesheet" href="/static/css/app.css?v=420">
+  <link rel="stylesheet" href="/static/css/onboarding.css?v=420">
+  <link rel="stylesheet" href="/static/css/gallery.css?v=420">
   <link rel="stylesheet" href="/static/vendor/xterm/xterm.min.css">
   <title>Project Recl/\mr</title>
 </head>
@@ -425,6 +425,7 @@
     <span id="glb-vcur">0:00</span>
     <input type="range" id="glb-vseek" min="0" max="1000" step="1" value="0" aria-label="Seek" oninput="glbSeek(this.value)">
     <span id="glb-vdur">0:00</span>
+    <button class="glb-vb glb-vq" id="glb-vq" onclick="glbQuality()" aria-label="Quality">Original</button>
     <button class="glb-vb" id="glb-vmute" onclick="glbMute()" aria-label="Mute"></button>
     <button class="glb-vb" id="glb-vfull" onclick="glbFull()" aria-label="Full screen"><i data-i="full"></i></button>
   </div>
@@ -1322,38 +1323,38 @@
   </div>
 </div>
 
-<script src="/static/js/thinking-orbs.js?v=419"></script>
-<script src="/static/js/modules/auth.js?v=419"></script>
-<script src="/static/js/modules/onboarding.js?v=419"></script>
-<script src="/static/js/modules/core.js?v=419"></script>
-<script src="/static/js/modules/nav.js?v=419"></script>
-<script src="/static/js/modules/media-session.js?v=419"></script>
-<script src="/static/js/modules/home.js?v=419"></script>
- <script src="/static/js/modules/liquid.js?v=419"></script>
- <script src="/static/js/modules/musicgen.js?v=419"></script>
- <script src="/static/js/modules/models.js?v=419"></script>
-<script src="/static/js/modules/projects.js?v=419"></script>
-<script src="/static/js/modules/audiobooks.js?v=419"></script>
-<script src="/static/js/modules/ui-kit.js?v=419"></script>
-<script src="/static/js/modules/gallery.js?v=419"></script>
-<script src="/static/js/modules/lego.js?v=419"></script>
-<script src="/static/js/modules/logs.js?v=419"></script>
-<script src="/static/js/modules/terminal.js?v=419"></script>
-<script src="/static/js/modules/osint.js?v=419"></script>
-<script src="/static/js/modules/universe.js?v=419"></script>
-<script src="/static/js/modules/system.js?v=419"></script>
-<script src="/static/js/modules/ollama.js?v=419"></script>
-<script src="/static/js/modules/comfy.js?v=419"></script>
-<script src="/static/js/modules/lego3d.js?v=419"></script>
-<script src="/static/js/modules/voice.js?v=419"></script>
-<script src="/static/js/modules/journal.js?v=419"></script>
-<script src="/static/js/modules/legos3d.js?v=419"></script>
-<script src="/static/js/modules/settings.js?v=419"></script>
-<script src="/static/js/modules/telemetry.js?v=419"></script>
-<script src="/static/js/modules/desktop.js?v=419"></script>
-<script src="/static/js/modules/music.js?v=419"></script>
-<script src="/static/js/modules/music-spotify.js?v=419"></script>
-<script src="/static/js/modules/wrapped.js?v=419"></script>
+<script src="/static/js/thinking-orbs.js?v=420"></script>
+<script src="/static/js/modules/auth.js?v=420"></script>
+<script src="/static/js/modules/onboarding.js?v=420"></script>
+<script src="/static/js/modules/core.js?v=420"></script>
+<script src="/static/js/modules/nav.js?v=420"></script>
+<script src="/static/js/modules/media-session.js?v=420"></script>
+<script src="/static/js/modules/home.js?v=420"></script>
+ <script src="/static/js/modules/liquid.js?v=420"></script>
+ <script src="/static/js/modules/musicgen.js?v=420"></script>
+ <script src="/static/js/modules/models.js?v=420"></script>
+<script src="/static/js/modules/projects.js?v=420"></script>
+<script src="/static/js/modules/audiobooks.js?v=420"></script>
+<script src="/static/js/modules/ui-kit.js?v=420"></script>
+<script src="/static/js/modules/gallery.js?v=420"></script>
+<script src="/static/js/modules/lego.js?v=420"></script>
+<script src="/static/js/modules/logs.js?v=420"></script>
+<script src="/static/js/modules/terminal.js?v=420"></script>
+<script src="/static/js/modules/osint.js?v=420"></script>
+<script src="/static/js/modules/universe.js?v=420"></script>
+<script src="/static/js/modules/system.js?v=420"></script>
+<script src="/static/js/modules/ollama.js?v=420"></script>
+<script src="/static/js/modules/comfy.js?v=420"></script>
+<script src="/static/js/modules/lego3d.js?v=420"></script>
+<script src="/static/js/modules/voice.js?v=420"></script>
+<script src="/static/js/modules/journal.js?v=420"></script>
+<script src="/static/js/modules/legos3d.js?v=420"></script>
+<script src="/static/js/modules/settings.js?v=420"></script>
+<script src="/static/js/modules/telemetry.js?v=420"></script>
+<script src="/static/js/modules/desktop.js?v=420"></script>
+<script src="/static/js/modules/music.js?v=420"></script>
+<script src="/static/js/modules/music-spotify.js?v=420"></script>
+<script src="/static/js/modules/wrapped.js?v=420"></script>
 
 <!-- ═══ ONBOARDING OVERLAY ═══ -->
 <div id="onboarding-overlay" class="onboarding-overlay" style="display:none">
