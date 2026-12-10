@@ -7,6 +7,7 @@ from pathlib import Path
 import shared
 from shared import limiter
 from shared import safe_join_browse, browse_root as _root
+from routes import video_proxy
 
 bp = Blueprint('gallery', __name__)
 
@@ -111,6 +112,7 @@ def gallery_items():
     except OSError:
         return jsonify({'album': album, 'items': [], 'missing': True})
     items.sort(key=lambda x: (-x['d'], x['p']))
+    video_proxy.backfill([files_root / x['p'] for x in items if x['t'] == 'v'], _video_dir())
     payload = {'album': album, 'items': items, 'photos': sum(1 for x in items if x['t'] == 'i'),
                'videos': sum(1 for x in items if x['t'] == 'v')}
     _list_cache[album] = (stamp, payload)
@@ -160,6 +162,39 @@ def _thumb_path(target, size):
     st = target.stat()
     h = hashlib.md5(f'{target}:{st.st_mtime_ns}:{st.st_size}:{size}'.encode()).hexdigest()[:20]
     return THUMB_DIR / f'{h}.jpg'
+
+
+def _video_dir():
+    return THUMB_DIR.parent / 'video'
+
+
+@bp.route('/api/gallery/video')
+@limiter.exempt
+def gallery_video():
+    """What the viewer should play: the original if browsers cope with it, else the light copy (with progress while it's made)."""
+    path = request.args.get('path', '')
+    target = _media_file(path)
+    if target is None or _kind(target.suffix.lower().lstrip('.')) != 'v':
+        abort(404)
+    info = video_proxy.probe(target)
+    if info is None or not video_proxy.needs_copy(info):
+        return jsonify({'state': 'ready', 'copy': False})
+    state, pct = video_proxy.request(target, _video_dir())
+    return jsonify({'state': state, 'pct': pct, 'copy': True})
+
+
+@bp.route('/api/gallery/video-copy')
+@limiter.exempt
+def gallery_video_copy():
+    target = _media_file(request.args.get('path', ''))
+    if target is None:
+        abort(404)
+    out = video_proxy.copy_path(target, _video_dir())
+    if not out.is_file():
+        abort(404)
+    resp = send_file(str(out), mimetype='video/mp4', conditional=True)
+    resp.headers['Cache-Control'] = 'private, max-age=3600'
+    return resp
 
 
 def _make_image_thumb(target, out, px):
