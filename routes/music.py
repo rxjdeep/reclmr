@@ -1705,7 +1705,7 @@ def _listen(tid, seconds=75):
         return ''
 
 
-_NAME_JUNK = re.compile(r'\(.*?\)|\[.*?\]|\b(feat|ft|featuring|with|prod)\b.*|[^\w ]', re.I | re.U)
+_NAME_JUNK = re.compile(r'\(.*?\)|\[.*?\]|\b(feat|ft|featuring|prod)\b.*|[^\w ]', re.I | re.U)
 
 
 def _norm_name(s):
@@ -1847,10 +1847,10 @@ def _read_lrc(song):
         text = f.read_text(encoding='utf-8-sig', errors='replace')
     except OSError:
         return None
-    return _parse_lrc(text)
+    return _parse_lrc_file(text)
 
 
-def _parse_lrc(text):
+def _parse_lrc_file(text):
     """{synced, lines} from LRC text ([01:23.45] words), or None. Without time stamps the lines are plain text."""
     timed, plain = [], []
     for raw in text.splitlines():
@@ -1892,7 +1892,7 @@ def music_lyrics_save(tid):
     text = (request.get_json(silent=True) or {}).get('text')
     if not isinstance(text, str) or len(text) > 200_000:
         return jsonify({'error': 'bad request'}), 400
-    got = _parse_lrc(text) or {'synced': False, 'lines': []}
+    got = _parse_lrc_file(text) or {'synced': False, 'lines': []}
     try:
         _EDIT_DIR.mkdir(exist_ok=True)
         f = _edit_file(tid)

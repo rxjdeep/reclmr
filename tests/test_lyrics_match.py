@@ -48,3 +48,8 @@ def test_pick_by_ear_gives_up_when_unsure():
     b = [(1000, 'love you baby tomorrow')]
     assert _pick_by_ear([(a, {}), (b, {})], 'love you baby') is None          # fits both equally
     assert _pick_by_ear([(a, {}), (b, {})], 'ok') is None                      # too little heard
+
+
+def test_a_title_that_starts_with_with_is_not_stripped_away():
+    assert _same_song(hit('With You', 'Linkin Park', 203), 'With You', ['Linkin Park'], 203)
+    assert not _like('Stay With Me', 'Stay With You Tonight Forever', .72)

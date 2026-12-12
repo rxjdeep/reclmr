@@ -8,9 +8,18 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.25.3"
+VERSION = "0.25.4"
 
 CHANGELOG = [
+    {
+        "version": "0.25.4",
+        "date": "2026-12-12",
+        "changes": [
+            "Online lyrics work again",
+            "Fixed a crash in the online lyrics lookup, present since the lyrics editor was added",
+            "Songs whose title starts with With, such as With You, now find lyrics",
+        ]
+    },
     {
         "version": "0.25.3",
         "date": "2026-12-12",
