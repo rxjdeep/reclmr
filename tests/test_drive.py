@@ -52,3 +52,17 @@ def test_drive_status_endpoint(client, auth_headers):
     _reset()
     r = client.get('/api/music/drive', headers=auth_headers)
     assert r.status_code == 200 and r.get_json()['ok'] is True
+
+
+def test_a_dropped_drive_gives_an_empty_index_not_a_crash(tmp_path, monkeypatch):
+    from pathlib import Path
+    from routes import music
+    real = Path.exists
+
+    def broken(self, *a, **k):
+        if str(self) == str(tmp_path / 'music'):
+            raise OSError(5, 'Input/output error')
+        return real(self, *a, **k)
+    monkeypatch.setattr(music.shared, 'MUSIC_DIR', tmp_path / 'music')
+    monkeypatch.setattr(Path, 'exists', broken)
+    assert music._build_index() == []

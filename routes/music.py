@@ -253,7 +253,11 @@ def _build_index():
                 _idx_mem.update(disk)
             _idx_mem['_dir'] = str(base)
     out, fresh, todo = [], {}, []
-    if base.exists():
+    try:
+        present = base.exists()
+    except OSError:                                         # a dropped drive answers "input/output error": same as missing, so the drive guard can step in
+        present = False
+    if present:
         for root, dirs, files in os.walk(base):
             dirs[:] = [d for d in dirs if not d.startswith('.')]
             for name in files:
