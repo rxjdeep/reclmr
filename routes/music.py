@@ -1961,6 +1961,71 @@ def music_file_delete(ident):
     return jsonify({'ok': True})
 
 
+_UPLOAD_MAX = 600 * 1024 * 1024            # one song, even a long Hi-Res one
+_UPLOAD_RESERVE = 2 * 1024 ** 3            # never fill the drive: keep 2 GiB free
+
+
+@bp.route('/api/music/upload', methods=['PUT'])
+@limiter.limit('120 per minute')
+def music_upload():
+    """Put one song into the music folder at ?p=Artist/Album/01 - Title.flac, then have Navidrome scan.
+    Never replaces a file that is already there (reports existed), only music files, only inside the music folder."""
+    rel = request.args.get('p', '')
+    parts = [x for x in rel.replace('\\', '/').split('/')]
+    if (not rel or len(rel) > 400 or len(parts) > 6 or any(not x or x in ('.', '..') or x.startswith('.') or len(x) > 180 or '\x00' in x for x in parts)
+            or Path(parts[-1]).suffix.lower() not in MUSIC_EXTS):
+        return jsonify({'error': 'bad path'}), 400
+    base = Path(shared.MUSIC_DIR).resolve()
+    dest = shared.safe_join_browse(base, *parts)
+    if dest == base or not dest.is_relative_to(base):
+        return jsonify({'error': 'bad path'}), 400
+    from . import drive
+    if not drive._S['ok']:
+        return jsonify({'error': 'The music drive is offline.'}), 503
+    if dest.exists():
+        return jsonify({'ok': True, 'existed': True})
+    size = request.content_length
+    if size is None:
+        return jsonify({'error': 'Content-Length required'}), 411
+    if size <= 0 or size > _UPLOAD_MAX:
+        return jsonify({'error': 'bad size'}), 413
+    request.max_content_length = _UPLOAD_MAX + (1 << 20)          # the app-wide cap is for everything else
+    try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if shutil.disk_usage(dest.parent).free < size + _UPLOAD_RESERVE:
+            return jsonify({'error': 'Not enough free disk space'}), 507
+    except OSError as e:
+        return jsonify({'error': e.strerror or 'error'}), 500
+    tmp = dest.parent / ('.part-' + secrets.token_hex(8))
+    got = 0
+    try:
+        with open(tmp, 'wb') as f:
+            while True:
+                chunk = request.stream.read(1 << 20)
+                if not chunk:
+                    break
+                got += len(chunk)
+                if got > size:
+                    return jsonify({'error': 'Body longer than Content-Length'}), 400
+                f.write(chunk)
+        if got != size:
+            return jsonify({'error': 'Upload was cut short'}), 400
+        try:
+            os.link(tmp, dest)                                    # atomic, and refuses to replace a file
+        except FileExistsError:
+            return jsonify({'ok': True, 'existed': True})
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+    _deleted.pop(rel, None)
+    _invalidate()
+    if _nd_conf():
+        threading.Thread(target=lambda: _nd_get('startScan'), daemon=True).start()
+    return jsonify({'ok': True, 'existed': False})
+
+
 @bp.route('/api/music/lyrics/<path:tid>', methods=['DELETE'])
 def music_lyrics_reset(tid):
     """Back to the lyrics the files / LRCLIB have."""

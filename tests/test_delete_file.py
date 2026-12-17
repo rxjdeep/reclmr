@@ -58,3 +58,27 @@ def test_a_deleted_song_is_hidden_until_the_scan_has_caught_up():
 
 def test_delete_needs_a_login(client):
     assert client.delete('/api/music/file/a.mp3').status_code == 401
+
+
+def test_a_song_can_be_uploaded_once(client, auth_headers, music_dir):
+    r = client.put('/api/music/upload?p=Artist/Album/01 - Song.flac', data=b'abc', headers=auth_headers)
+    assert r.status_code == 200 and r.get_json() == {'ok': True, 'existed': False}
+    assert (music_dir / 'Artist' / 'Album' / '01 - Song.flac').read_bytes() == b'abc'
+    again = client.put('/api/music/upload?p=Artist/Album/01 - Song.flac', data=b'zzz', headers=auth_headers)
+    assert again.get_json()['existed'] is True
+    assert (music_dir / 'Artist' / 'Album' / '01 - Song.flac').read_bytes() == b'abc'      # never replaced
+    assert not [f for f in (music_dir / 'Artist' / 'Album').iterdir() if f.name.startswith('.part-')]
+
+
+def test_uploads_stay_inside_the_music_folder_and_are_music(client, auth_headers, music_dir, tmp_path_factory):
+    for bad in ('../x.mp3', 'a/../../x.mp3', '/etc/x.mp3', 'a//b.mp3', '.hidden/x.mp3', 'a/notes.txt', 'a/x.exe', ''):
+        assert client.put('/api/music/upload?p=' + bad, data=b'x', headers=auth_headers).status_code == 400, bad
+    outside = tmp_path_factory.mktemp('outside')
+    (music_dir / 'link').symlink_to(outside, target_is_directory=True)
+    r = client.put('/api/music/upload?p=link/x.mp3', data=b'x', headers=auth_headers)
+    assert r.status_code == 400 and not (outside / 'x.mp3').exists()                          # a symlink cannot lead out
+    assert client.put('/api/music/upload?p=a/b.mp3', data=b'', headers=auth_headers).status_code in (400, 411, 413)
+
+
+def test_upload_needs_a_login(client, music_dir):
+    assert client.put('/api/music/upload?p=a/b.mp3', data=b'x').status_code == 401

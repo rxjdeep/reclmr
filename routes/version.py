@@ -8,9 +8,18 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.25.6"
+VERSION = "0.25.7"
 
 CHANGELOG = [
+    {
+        "version": "0.25.7",
+        "date": "2026-12-18",
+        "changes": [
+            "Music: upload a song into the music folder at /api/music/upload",
+            "Never replaces an existing file, music files only, and only inside the music folder",
+            "Navidrome is told to scan afterwards",
+        ]
+    },
     {
         "version": "0.25.6",
         "date": "2026-12-17",
