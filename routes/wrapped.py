@@ -125,6 +125,36 @@ def summarise(rows, tracks, period):
     return out
 
 
+def daily(rows, tracks):
+    """Plays per song per day: [[day, song id, title, artist, album, milliseconds, plays]]."""
+    out = {}
+    for i, (ts, sid, title, artist, album, dur) in enumerate(rows):
+        t = tracks.get(sid) or {}
+        title = t.get('t') or title
+        if not title:
+            continue
+        length = float(t.get('d') or dur or 0)
+        if i + 1 < len(rows):                                   # skipped part way, as in summarise()
+            length = min(length, max(30, rows[i + 1][0] - ts))
+        day = datetime.fromtimestamp(ts).date().isoformat()
+        row = out.setdefault((day, sid), [day, sid, title, t.get('ar') or artist or '', t.get('al') or album or '', 0, 0])
+        row[5] += int(length * 1000)
+        row[6] += 1
+    return list(out.values())
+
+
+@bp.route('/api/music/plays')
+def plays():
+    """The play history by day, for apps that draw their own statistics."""
+    from routes import music
+    try:
+        rows = _plays()
+    except sqlite3.Error:
+        return jsonify({'error': 'Could not read the play history'}), 503
+    tracks = {t['f']: t for t in music._library_data().get('tracks', [])}
+    return jsonify({'rows': daily(rows, tracks)})
+
+
 @bp.route('/api/music/wrapped')
 def wrapped():
     from routes import music

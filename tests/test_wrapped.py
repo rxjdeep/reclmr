@@ -48,3 +48,21 @@ def test_the_endpoint(client, auth_headers, monkeypatch):
 
 def test_needs_a_login(client):
     assert client.get('/api/music/wrapped').status_code == 401
+
+
+def test_plays_by_day():
+    rows = {(r[0], r[1]): r for r in wrapped.daily(ROWS, TRACKS)}
+    assert rows[('2026-01-02', 'a')] == ['2026-01-02', 'a', 'One', 'X; Y', 'Alb', 240_000, 2]
+    assert rows[('2025-12-30', 'b')][6] == 1
+    assert not any(k[1] == 'gone' for k in rows)
+
+
+def test_plays_endpoint(client, auth_headers, monkeypatch):
+    monkeypatch.setattr(wrapped, '_plays', lambda: ROWS)
+    from routes import music
+    monkeypatch.setattr(music, '_library_data', lambda: {'tracks': [dict(v, f=k) for k, v in TRACKS.items()]})
+    assert sum(r[6] for r in client.get('/api/music/plays', headers=auth_headers).get_json()['rows']) == 5
+
+
+def test_plays_needs_a_login(client):
+    assert client.get('/api/music/plays').status_code == 401
