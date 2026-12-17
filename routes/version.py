@@ -8,9 +8,18 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.25.4"
+VERSION = "0.25.5"
 
 CHANGELOG = [
+    {
+        "version": "0.25.5",
+        "date": "2026-12-17",
+        "changes": [
+            "Tag fixer: album artist is the first artist",
+            "New songs with several artists keep them all in the artist tag, but the album artist is set to the first one, so players no longer list 'A",
+            "B' as an artist of its own",
+        ]
+    },
     {
         "version": "0.25.4",
         "date": "2026-12-12",

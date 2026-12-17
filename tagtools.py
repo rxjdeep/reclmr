@@ -39,6 +39,17 @@ def split_artist(name, keep):
     return t if t != name and t else None
 
 
+def primary_album_artist(name, keep):
+    """The first artist of an album-artist tag that lists several, or None when it should stay as it is.
+    Players group their Artists page by this tag without splitting it, so "A; B" there shows up as one more artist."""
+    if not name or name.casefold() in keep:
+        return None
+    t = split_artist(name, keep) or name
+    if ';' not in t:
+        return None
+    return t.split(';')[0].strip() or None
+
+
 def read_tags(path):
     import mutagen
     return mutagen.File(str(path), easy=True)
@@ -61,7 +72,7 @@ def fix_file(path, keep, dry):
         if not vals:
             continue
         old = vals[0] if len(vals) == 1 else None                       # several values in one tag are already separated
-        new = split_artist(old, keep) if old else None
+        new = (split_artist if field == 'artist' else primary_album_artist)(old, keep) if old else None
         if new:
             changes.append((field, old, new))
             if not dry:
