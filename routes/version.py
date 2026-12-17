@@ -16,8 +16,7 @@ CHANGELOG = [
         "date": "2026-12-17",
         "changes": [
             "Tag fixer: album artist is the first artist",
-            "New songs with several artists keep them all in the artist tag, but the album artist is set to the first one, so players no longer list 'A",
-            "B' as an artist of its own",
+            "New songs with several artists keep them all in the artist tag, but the album artist is set to the first one, so players no longer list a pair of artists as an artist of its own",
         ]
     },
     {
