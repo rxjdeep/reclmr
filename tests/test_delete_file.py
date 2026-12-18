@@ -82,3 +82,15 @@ def test_uploads_stay_inside_the_music_folder_and_are_music(client, auth_headers
 
 def test_upload_needs_a_login(client, music_dir):
     assert client.put('/api/music/upload?p=a/b.mp3', data=b'x').status_code == 401
+
+
+def test_an_upload_can_carry_on(client, auth_headers, music_dir):
+    url = '/api/music/upload?p=A/B/c.lrc&total=6'
+    cut = client.put(url + '&off=0', headers=auth_headers, environ_overrides={'CONTENT_LENGTH': '6'}, data=b'abc')
+    assert cut.status_code == 400 and not (music_dir / 'A' / 'B' / 'c.lrc').exists()
+    have = client.get(url, headers=auth_headers).get_json()
+    assert have['existed'] is False and have['have'] == 3
+    rest = client.put(url + '&off=3', data=b'def', headers=auth_headers)
+    assert rest.get_json() == {'ok': True, 'existed': False}
+    assert (music_dir / 'A' / 'B' / 'c.lrc').read_bytes() == b'abcdef'
+    assert client.get(url, headers=auth_headers).get_json()['existed'] is True

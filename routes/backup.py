@@ -104,12 +104,12 @@ def check():
     return jsonify({'need': need, 'bad': bad, 'partial': partial})
 
 
-def _part(dest):
+def _part(dest, tag=''):
     """The half-sent copy of a file: a fixed name per destination, so the next attempt finds it and carries on."""
-    return dest.parent / ('.part-r-' + hashlib.sha1(str(dest).encode('utf-8', 'surrogatepass')).hexdigest()[:16])
+    return dest.parent / ('.part-r-' + hashlib.sha1((str(dest) + tag).encode('utf-8', 'surrogatepass')).hexdigest()[:16])
 
 
-def _put_resumable(dest, total):
+def _put_resumable(dest, total, tag=''):
     """A phone that sends ?total=<whole size>&off=<bytes already sent> can stop and carry on: what arrived is kept until the file is complete."""
     limit = _max_file()
     if total <= 0 or total > limit:
@@ -121,7 +121,7 @@ def _put_resumable(dest, total):
     if off < 0 or off + size != total:
         return jsonify({'error': 'Offset and length do not add up to the total'}), 400
     request.max_content_length = limit + CHUNK
-    part = _part(dest)
+    part = _part(dest, tag)
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
         if shutil.disk_usage(dest.parent).free < size + FREE_RESERVE:

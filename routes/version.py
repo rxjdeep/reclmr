@@ -8,9 +8,18 @@ from flask import Blueprint, jsonify
 
 bp = Blueprint('version', __name__)
 
-VERSION = "0.25.7"
+VERSION = "0.25.8"
 
 CHANGELOG = [
+    {
+        "version": "0.25.8",
+        "date": "2026-12-19",
+        "changes": [
+            "Music: an upload that drops can carry on where it stopped",
+            "Same resume as the phone backup",
+            "Lyrics files (.lrc) can be uploaded beside a song",
+        ]
+    },
     {
         "version": "0.25.7",
         "date": "2026-12-18",

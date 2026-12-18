@@ -18,6 +18,7 @@ import time
 
 import shared
 from shared import limiter
+from routes import backup
 
 from routes import playlists_local as _lp
 
@@ -1965,15 +1966,23 @@ _UPLOAD_MAX = 600 * 1024 * 1024            # one song, even a long Hi-Res one
 _UPLOAD_RESERVE = 2 * 1024 ** 3            # never fill the drive: keep 2 GiB free
 
 
-@bp.route('/api/music/upload', methods=['PUT'])
+def _uploaded(rel):
+    _deleted.pop(rel, None)
+    _invalidate()
+    if _nd_conf():
+        threading.Thread(target=lambda: _nd_get('startScan'), daemon=True).start()
+
+
+@bp.route('/api/music/upload', methods=['GET', 'PUT'])
 @limiter.limit('120 per minute')
 def music_upload():
     """Put one song into the music folder at ?p=Artist/Album/01 - Title.flac, then have Navidrome scan.
-    Never replaces a file that is already there (reports existed), only music files, only inside the music folder."""
+    Never replaces a file that is already there (reports existed), only music and .lrc files, only inside the music folder.
+    Like the phone backup it can resume: GET ?p=&total= says how much arrived, then PUT ?total=&off= sends the rest."""
     rel = request.args.get('p', '')
     parts = [x for x in rel.replace('\\', '/').split('/')]
     if (not rel or len(rel) > 400 or len(parts) > 6 or any(not x or x in ('.', '..') or x.startswith('.') or len(x) > 180 or '\x00' in x for x in parts)
-            or Path(parts[-1]).suffix.lower() not in MUSIC_EXTS):
+            or Path(parts[-1]).suffix.lower() not in {*MUSIC_EXTS, '.lrc'}):
         return jsonify({'error': 'bad path'}), 400
     base = Path(shared.MUSIC_DIR).resolve()
     dest = shared.safe_join_browse(base, *parts)
@@ -1982,8 +1991,23 @@ def music_upload():
     from . import drive
     if not drive._S['ok']:
         return jsonify({'error': 'The music drive is offline.'}), 503
+    total = request.args.get('total', type=int)
+    tag = str(total)                                              # a different file under the same name starts again
+    if request.method == 'GET':
+        try:
+            have = backup._part(dest, tag).stat().st_size
+        except OSError:
+            have = 0
+        return jsonify({'ok': True, 'existed': dest.exists(), 'have': have})
     if dest.exists():
         return jsonify({'ok': True, 'existed': True})
+    if total is not None:
+        if total > _UPLOAD_MAX:
+            return jsonify({'error': 'bad size'}), 413
+        done = backup._put_resumable(dest, total, tag)
+        if not isinstance(done, tuple) and not done.get_json()['existed']:
+            _uploaded(rel)
+        return done
     size = request.content_length
     if size is None:
         return jsonify({'error': 'Content-Length required'}), 411
@@ -2019,10 +2043,7 @@ def music_upload():
             tmp.unlink()
         except OSError:
             pass
-    _deleted.pop(rel, None)
-    _invalidate()
-    if _nd_conf():
-        threading.Thread(target=lambda: _nd_get('startScan'), daemon=True).start()
+    _uploaded(rel)
     return jsonify({'ok': True, 'existed': False})
 
 
